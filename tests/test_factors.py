@@ -41,7 +41,8 @@ from src.research_integrity.factors import (
 @pytest.fixture()
 def growing() -> np.ndarray:
     """400 prices compounding at exactly 1% a period. Every factor over it has
-    a closed form, which is what makes it useful as a fixture."""
+    a closed form, which is what makes it useful as a fixture.
+    """
     return 100.0 * 1.01 ** np.arange(400)
 
 
@@ -49,7 +50,8 @@ def growing() -> np.ndarray:
 
 def test_momentum_matches_the_closed_form_on_a_geometric_series(growing):
     """At 1% per period, the return from t-252 to t-21 is 1.01**231 - 1,
-    independent of t. Computed from the definition, not from the function."""
+    independent of t. Computed from the definition, not from the function.
+    """
     expected = 1.01 ** (252 - 21) - 1
     result = momentum(growing)
     assert result[300] == pytest.approx(expected, rel=1e-12)
@@ -70,7 +72,8 @@ def test_momentum_on_hand_written_prices():
 
 def test_momentum_ignores_the_skipped_window_entirely():
     """The skipped month must not enter the value. Move only the last 21
-    prices and the factor at the final index must not budge."""
+    prices and the factor at the final index must not budge.
+    """
     prices = np.asarray(100.0 * 1.01 ** np.arange(300))
     moved = prices.copy()
     moved[-21:] *= 3.0
@@ -86,7 +89,7 @@ def test_momentum_is_nan_exactly_until_it_has_enough_history(growing):
 # --- reversal: known values ------------------------------------------------
 
 def test_reversal_is_the_negated_trailing_return():
-    """prices rise 20% over the window, so reversal is -0.20."""
+    """Prices rise 20% over the window, so reversal is -0.20."""
     prices = [100.0] * 5 + [120.0]
     assert reversal(prices, lookback=5)[5] == pytest.approx(-0.20)
 
@@ -120,7 +123,8 @@ def test_realised_volatility_matches_a_hand_computed_sample_deviation():
 def test_realised_volatility_uses_the_sample_correction():
     """ddof=1, not 0. The two differ by sqrt(n/(n-1)) — about 2.5% at a window
     of 21, which is small enough to pass inspection and large enough to reorder
-    a decile sort."""
+    a decile sort.
+    """
     rng = np.random.default_rng(1)
     prices = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 200)))
     window = 21
@@ -151,13 +155,15 @@ def test_size_is_the_natural_log_of_market_cap():
 @pytest.mark.parametrize("factor_fn", [momentum, reversal, realised_volatility])
 def test_every_price_factor_is_causal(growing, factor_fn):
     """Split at 350 so the head contains real values for every factor here —
-    a head of NaN would compare equal to itself and prove nothing."""
+    a head of NaN would compare equal to itself and prove nothing.
+    """
     assert_causal(factor_fn, growing, split=350)
 
 
 def test_assert_causal_catches_a_forward_looking_window(growing):
     """The off-by-one. It is one character's difference from the correct
-    version and produces a backtest that looks excellent."""
+    version and produces a backtest that looks excellent.
+    """
     def leaky(prices):
         arr = np.asarray(prices, dtype=float)
         out = np.full(arr.size, np.nan)
@@ -172,7 +178,8 @@ def test_assert_causal_catches_a_forward_looking_window(growing):
 def test_assert_causal_catches_normalisation_over_the_whole_series(growing):
     """The subtler leak, and the one that survives review: each value is
     causal, but the mean subtracted from it was computed over data that had
-    not happened yet."""
+    not happened yet.
+    """
     def centred(prices):
         m = momentum(prices)
         return m - np.nanmean(m)
@@ -221,7 +228,8 @@ def store(tmp_path: Path):
 
 def test_the_factor_is_undefined_during_the_reporting_lag(store):
     """On 15 January the filing has not happened. The honest factor value is
-    None — not the number that will be published a month later."""
+    None — not the number that will be published a month later.
+    """
     assert book_to_market_as_of(store, "fundamentals", "ACME",
                                 knowledge_date="2024-01-15",
                                 market_cap=1000.0) is None
@@ -240,7 +248,8 @@ def test_using_the_fiscal_period_end_would_have_leaked(store):
     Joining on the fiscal period end date makes the factor available from
     31 December. Between then and 15 February it is a factor computed from a
     filing that did not exist — six weeks of free knowledge, in the direction
-    that flatters the strategy."""
+    that flatters the strategy.
+    """
     lagged = book_to_market_as_of(store, "fundamentals", "ACME",
                                   knowledge_date="2024-01-15", market_cap=1000.0)
     published = book_to_market_as_of(store, "fundamentals", "ACME",
@@ -250,7 +259,8 @@ def test_using_the_fiscal_period_end_would_have_leaked(store):
 
 def test_a_restatement_does_not_reach_back(store):
     """FR-02: the value known in February stays the value known in February,
-    even after March corrects it."""
+    even after March corrects it.
+    """
     store.append_facts("fundamentals", [
         {"entity_id": "ACME", "field": "book_equity", "value": 400.0,
          "effective_date": "2023-12-31", "knowledge_date": "2024-03-20",
@@ -283,7 +293,8 @@ def test_a_restatement_does_not_reach_forward_either(store):
 
 def test_the_latest_known_period_wins_but_its_first_report_is_used(store):
     """Two selections that must not be conflated: the most recent fiscal period
-    KNOWN by the date, and within it the value FIRST reported."""
+    KNOWN by the date, and within it the value FIRST reported.
+    """
     store.append_facts("fundamentals", [
         # A later period, filed later still.
         {"entity_id": "ACME", "field": "book_equity", "value": 600.0,
@@ -347,7 +358,8 @@ def test_market_cap_must_be_positive(store):
 
 def test_every_factor_states_its_direction_and_source():
     """A factor whose sign convention lives only in someone's head is the
-    reason two correct factors combine into a wrong one."""
+    reason two correct factors combine into a wrong one.
+    """
     assert FACTORS, "the registry is empty"
     for name, factor in FACTORS.items():
         assert factor.name == name
@@ -359,6 +371,7 @@ def test_every_factor_states_its_direction_and_source():
 
 def test_the_registry_covers_what_the_module_exports():
     """A factor that exists but is not registered has no stated direction, which
-    is the same as not having one."""
+    is the same as not having one.
+    """
     assert set(FACTORS) == {"momentum", "reversal", "volatility", "size",
                             "book_to_market"}

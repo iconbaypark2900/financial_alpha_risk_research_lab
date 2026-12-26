@@ -39,10 +39,11 @@ import hashlib
 import json
 import urllib.request
 import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 CHUNK = 1 << 20
 MANIFEST_SUFFIX = ".manifest.json"
@@ -63,7 +64,7 @@ class Mirror:
     # ---- acquiring ---------------------------------------------------------
     @classmethod
     def fetch(cls, url: str, dest: str | Path, *, contact: str,
-              timeout: float = 600.0, force: bool = False) -> "Mirror":
+              timeout: float = 600.0, force: bool = False) -> Mirror:
         """Download `url` to `dest` and write a manifest beside it.
 
         Streamed rather than read into memory: companyfacts.zip is 1.4 GB, and
@@ -118,7 +119,7 @@ class Mirror:
             "url": url,
             "sha256": digest.hexdigest(),
             "bytes": written,
-            "downloaded_at": datetime.now(timezone.utc).isoformat(),
+            "downloaded_at": datetime.now(UTC).isoformat(),
         }, indent=2), encoding="utf-8")
         return mirror
 

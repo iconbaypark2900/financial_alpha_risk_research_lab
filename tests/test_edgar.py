@@ -70,7 +70,8 @@ def test_the_period_and_the_filing_date_are_kept_apart():
 
 def test_only_the_requested_forms_are_taken():
     """An 8-K earnings release and the 10-K it precedes are different
-    assertions; mixing them silently changes what 'as reported' means."""
+    assertions; mixing them silently changes what 'as reported' means.
+    """
     facts = concept_facts(CONCEPT, entity_id="AAPL", field="book_equity",
                           forms=("10-K",))
     assert all("8-K" not in f["source"] for f in facts)
@@ -82,7 +83,8 @@ def test_only_the_requested_forms_are_taken():
 def test_repeated_comparatives_are_collapsed():
     """EDGAR restates the same figure in the comparative columns of later
     filings. Each repetition is the same assertion on the same day, not new
-    information, so identical (end, filed, value) rows collapse."""
+    information, so identical (end, filed, value) rows collapse.
+    """
     facts = concept_facts(CONCEPT, entity_id="AAPL", field="book_equity",
                           forms=("10-K", "8-K"))
     keys = [(f["effective_date"], f["knowledge_date"], f["value"]) for f in facts]
@@ -131,7 +133,8 @@ def test_a_restatement_inside_one_batch_is_marked(store):
 
 def test_the_first_report_survives_the_revision(store):
     """27,832,000,000 was on the wire in October 2009. A query about that period
-    must return it however many times it was later revised."""
+    must return it however many times it was later revised.
+    """
     _, before = store.series("edgar", "AAPL", "book_equity",
                              start="2009-09-26", end="2009-09-26",
                              knowledge_date="2010-01-15")
@@ -154,7 +157,8 @@ def test_the_revision_is_reachable_only_by_acknowledging_it(store):
 
 def test_a_period_not_yet_filed_is_invisible(store):
     """FY2009 closed on 2009-09-26 and was filed on 2009-10-27. A query in
-    between must see nothing — the publication lag, from the source."""
+    between must see nothing — the publication lag, from the source.
+    """
     dates, _ = store.series("edgar", "AAPL", "book_equity",
                             knowledge_date="2009-10-01")
     assert dates == []
@@ -179,7 +183,8 @@ def test_a_live_company_reads_as_listed():
 def test_listing_status_is_a_signal_not_a_registry():
     """EDGAR publishes no delisting DATE, so `last_filing` is a proxy. Treating
     it as authoritative would be the overclaim this project keeps catching, and
-    the docstring says so — this pins that it keeps saying so."""
+    the docstring says so — this pins that it keeps saying so.
+    """
     from src.research_integrity import ingest
 
     assert "signal, not a registry" in ingest.listing_status.__doc__
@@ -252,7 +257,7 @@ def test_an_unknown_tag_names_the_taxonomies_it_looked_in():
 
 
 def test_a_tag_outside_the_default_taxonomy_is_still_found():
-    """dei holds shares outstanding, which a market cap needs."""
+    """Dei holds shares outstanding, which a market cap needs."""
     facts = concept_facts(COMPANYFACTS, entity_id="AAPL", field="shares",
                           tag="EntityCommonStockSharesOutstanding",
                           unit="shares", forms=("10-K",))

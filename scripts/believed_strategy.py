@@ -43,15 +43,11 @@ sys.path.insert(0, str(ROOT))
 
 from src.portfolio.drawdown import max_drawdown  # noqa: E402
 from src.research_integrity import (  # noqa: E402
-    ExperimentLog,
-    ProtectedHoldout,
-    Study,
-    TrialCounter,
     deflated_sharpe_ratio,
 )
 from src.research_integrity.ingest import fetch_fred, load, price_facts  # noqa: E402
-from src.research_integrity.workspace import Workspace  # noqa: E402
 from src.research_integrity.search import moving_average_timing  # noqa: E402
+from src.research_integrity.workspace import Workspace  # noqa: E402
 
 DATA = ROOT / "data" / "SP500.csv"
 WINDOW = 200
@@ -171,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{max(drawdowns):.1%}  vs buy-and-hold {in_bh['max_drawdown']:.1%}")
         print(f"    best window is {best}, not {WINDOW}")
         print()
-        print(f"    Every window cuts the drawdown, by a lot. The Sharpe varies by")
+        print("    Every window cuts the drawdown, by a lot. The Sharpe varies by")
         print(f"    {max(sharpes) - min(sharpes):.3f} across windows — wider than the "
               f"{abs(in_rule['sharpe_annualised'] - in_bh['sharpe_annualised']):.3f} "
               "between the")

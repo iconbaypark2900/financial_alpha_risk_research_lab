@@ -33,7 +33,8 @@ before it is run.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -89,7 +90,8 @@ def moving_average_crossover(returns: np.ndarray, fast: int, slow: int,
     # this did at first — every trial in a 7,866-point grid raised, and the
     # search dutifully reported a best Sharpe of -inf.
     fast_ma = fast_ma[slow - fast:]
-    assert fast_ma.shape == slow_ma.shape
+    if fast_ma.shape != slow_ma.shape:
+        raise ValueError(f"moving averages do not align: {fast_ma.shape} and {slow_ma.shape}")
 
     # Signal formed at bar t is traded at t+1: no peeking at the bar you act on.
     flat = -1.0 if mode == "long_short" else 0.0
@@ -190,10 +192,10 @@ def run_search(returns: Sequence[float], param_sets: Iterable[dict[str, Any]], *
 
     outcomes: dict[str, float] = {}
     best = {"sharpe": -math.inf, "params": None}
-    for trial_id, params in zip(trial_ids, param_sets):
+    for trial_id, params in zip(trial_ids, param_sets, strict=True):
         try:
             sharpe = evaluate(returns, **params)
-        except Exception:
+        except Exception:  # noqa: S112 -- the count of failed trials is reported below
             # A trial that fails still counts — it consumed a look. It simply
             # contributes no Sharpe to the variance estimate.
             continue
@@ -322,7 +324,8 @@ def _skew(x: np.ndarray) -> float:
 
 def _kurtosis(x: np.ndarray) -> float:
     """NON-excess kurtosis: a normal sample gives 3.0, which is what Eq. (2) of
-    the DSR paper expects."""
+    the DSR paper expects.
+    """
     m = x.mean()
     sd = x.std(ddof=0)
     return 3.0 if sd < 1e-15 else float(((x - m) ** 4).mean() / sd ** 4)

@@ -29,7 +29,8 @@ from src.research_integrity.cross_validation import (  # noqa: E402
 
 def overlapping_labels(n=500, horizon=10):
     """Each observation is labelled by the next `horizon` periods, so any two
-    observations within `horizon` of each other share outcome information."""
+    observations within `horizon` of each other share outcome information.
+    """
     start = np.arange(n)
     return start, start + horizon
 
@@ -39,7 +40,8 @@ def overlapping_labels(n=500, horizon=10):
 def test_naive_kfold_would_leak_on_this_data():
     """The discriminating test. If naive k-fold did not leak here, every other
     test in this file would be vacuous — a splitter proven safe on data that
-    was never dangerous."""
+    was never dangerous.
+    """
     t0, t1 = overlapping_labels()
     report = leakage_report(t0, t1, n_splits=5)
     assert report["would_leak_under_naive_kfold"] > 0, (
@@ -83,7 +85,8 @@ def test_assert_no_leakage_actually_catches_a_leak():
 
 def test_longer_labels_purge_more():
     """A longer forward horizon overlaps more neighbours, so more must go.
-    A splitter whose output did not respond to horizon would not be purging."""
+    A splitter whose output did not respond to horizon would not be purging.
+    """
     def kept(horizon):
         t0, t1 = overlapping_labels(n=600, horizon=horizon)
         return sum(len(tr) for tr, _ in PurgedKFold(n_splits=5).split(t0, t1))
@@ -113,7 +116,8 @@ def test_train_and_test_never_intersect():
 
 def test_the_embargo_removes_observations_after_the_test_window():
     """Purging removes overlap; the embargo removes adjacency, which leaks
-    through serial correlation even when the label windows do not touch."""
+    through serial correlation even when the label windows do not touch.
+    """
     t0, t1 = overlapping_labels(n=1000, horizon=1)
 
     def train_size(embargo):
@@ -125,7 +129,8 @@ def test_the_embargo_removes_observations_after_the_test_window():
 
 def test_the_embargo_applies_after_the_test_set_not_before():
     """The source is specific about the side: an embargo is added AFTER a test
-    set, before the next training fold."""
+    set, before the next training fold.
+    """
     n, horizon, embargo_pct = 1000, 1, 0.05
     t0, t1 = overlapping_labels(n=n, horizon=horizon)
     cv = PurgedKFold(n_splits=5, embargo_pct=embargo_pct)
@@ -150,7 +155,8 @@ def test_the_embargo_applies_after_the_test_set_not_before():
 def test_there_is_no_way_to_disable_purging():
     """A flag to turn purging off would be naive k-fold with an extra step —
     and it would become the path people take when the honest numbers
-    disappoint."""
+    disappoint.
+    """
     import inspect
 
     signature = inspect.signature(PurgedKFold.__init__)
@@ -175,7 +181,8 @@ def test_a_label_resolving_before_it_starts_is_refused():
 
 def test_labels_too_long_for_the_sample_are_refused():
     """If purging leaves no training data, this dataset cannot support this
-    many folds honestly — say so rather than train on nothing."""
+    many folds honestly — say so rather than train on nothing.
+    """
     t0, t1 = overlapping_labels(n=100, horizon=100)
     with pytest.raises(ValueError, match="entire training set"):
         list(PurgedKFold(n_splits=5).split(t0, t1))

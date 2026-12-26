@@ -42,7 +42,8 @@ from __future__ import annotations
 
 import urllib.error
 import urllib.request
-from typing import Any, Iterable, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 EDGAR_CONCEPT = ("https://data.sec.gov/api/xbrl/companyconcept/"

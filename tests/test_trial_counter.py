@@ -33,7 +33,8 @@ def counter(tmp_path) -> TrialCounter:
 def test_a_trial_counts_before_its_result_exists(counter):
     """The ordering that makes the whole thing work. If a trial only counted
     once it reported a Sharpe, a researcher could look first and register
-    second."""
+    second.
+    """
     counter.start_trial("sp500", strategy="momentum")
     assert counter.trial_count("sp500") == 1
 
@@ -50,19 +51,19 @@ def test_a_trial_with_no_outcome_still_counts(counter):
 
 def test_a_crashed_trial_still_counts(counter):
     """A backtest that raises has still consumed a look at the data."""
-    with pytest.raises(ZeroDivisionError):
-        with counter.trial("sp500", strategy="broken"):
-            1 / 0
+    with pytest.raises(ZeroDivisionError), counter.trial("sp500", strategy="broken"):
+        raise ZeroDivisionError
     assert counter.trial_count("sp500") == 1
 
 
 def test_trials_cannot_be_deleted_even_via_raw_sql(counter):
     """The control has to hold against someone who opens the database, not
-    just against someone who uses this API politely."""
+    just against someone who uses this API politely.
+    """
     counter.start_trial("sp500")
-    with sqlite3.connect(counter.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
-            conn.execute("DELETE FROM trials")
+    with sqlite3.connect(counter.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        conn.execute("DELETE FROM trials")
     assert counter.trial_count("sp500") == 1
 
 
@@ -71,23 +72,25 @@ def test_a_recorded_sharpe_cannot_be_rewritten(counter):
     counter.record_outcome(t, sharpe=0.10)
     with pytest.raises(TrialCounterError, match="already has an outcome"):
         counter.record_outcome(t, sharpe=0.90)
-    with sqlite3.connect(counter.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="cannot be rewritten"):
-            conn.execute("UPDATE trials SET sharpe = 0.9 WHERE trial_id = ?", (t,))
+    with sqlite3.connect(counter.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="cannot be rewritten"):
+        conn.execute("UPDATE trials SET sharpe = 0.9 WHERE trial_id = ?", (t,))
 
 
 def test_a_trial_cannot_be_moved_to_another_dataset(counter):
     """Re-parenting would let a researcher park inconvenient trials against a
-    dataset nobody is reporting on."""
+    dataset nobody is reporting on.
+    """
     t = counter.start_trial("sp500")
-    with sqlite3.connect(counter.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="immutable"):
-            conn.execute("UPDATE trials SET dataset_id = 'other' WHERE trial_id = ?", (t,))
+    with sqlite3.connect(counter.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="immutable"):
+        conn.execute("UPDATE trials SET dataset_id = 'other' WHERE trial_id = ?", (t,))
 
 
 def test_outcome_for_an_unregistered_trial_is_refused(counter):
     """Reporting a result for a trial that was never started would let counting
-    happen after the fact, which is the bias being removed."""
+    happen after the fact, which is the bias being removed.
+    """
     with pytest.raises(TrialCounterError, match="unknown trial"):
         counter.record_outcome("not-a-real-id", sharpe=0.1)
 
@@ -101,10 +104,11 @@ def test_dataset_id_is_required(counter):
 
 def test_count_is_global_across_searches_and_researchers(counter):
     """PRD: 'If the count is per-experiment rather than global, it is
-    meaningless.'"""
-    for i in range(4):
+    meaningless.'
+    """
+    for _i in range(4):
         counter.start_trial("sp500", search_id="search-A", researcher="alice")
-    for i in range(6):
+    for _i in range(6):
         counter.start_trial("sp500", search_id="search-B", researcher="bob")
     assert counter.trial_count("sp500") == 10
 
@@ -119,7 +123,8 @@ def test_counts_are_separated_by_dataset(counter):
 
 def test_fr15_a_result_inherits_the_full_search_burden(counter):
     """'Extracting a single strategy from a 5,000-trial search does not reset
-    the multiple-testing burden.'"""
+    the multiple-testing burden.'
+    """
     for _ in range(500):
         counter.start_trial("sp500", search_id="sweep-1")
     winner = counter.start_trial("sp500", search_id="sweep-1")
@@ -152,7 +157,8 @@ def test_deflation_inputs_supply_what_the_dsr_requires(counter):
 def test_variance_is_none_rather_than_a_fabricated_zero(counter):
     """With one data point there is no variance. Returning 0.0 would silently
     remove the selection-bias correction entirely, since SR_0 scales with
-    sqrt(V[SR]) — a fabricated zero here means 'no multiple-testing burden'."""
+    sqrt(V[SR]) — a fabricated zero here means 'no multiple-testing burden'.
+    """
     t = counter.start_trial("sp500")
     counter.record_outcome(t, sharpe=0.1)
     assert counter.sharpe_variance("sp500") is None
@@ -171,7 +177,8 @@ def test_variance_matches_the_sample_variance(counter):
 
 def test_end_to_end_deflation_uses_recorded_history(counter):
     """The join that motivated this module: a deflated Sharpe computed from a
-    real trial count and a real variance, neither of them typed in by hand."""
+    real trial count and a real variance, neither of them typed in by hand.
+    """
     from src.research_integrity import deflated_sharpe_ratio
 
     for i in range(200):
@@ -197,7 +204,8 @@ def test_end_to_end_deflation_uses_recorded_history(counter):
 def test_more_trials_lower_the_deflated_sharpe(counter):
     """The property the whole module exists to produce: searching harder makes
     the same result less impressive, automatically, without anyone choosing to
-    be honest about it."""
+    be honest about it.
+    """
     from src.research_integrity import deflated_sharpe_ratio
 
     def dsr_after(n_trials: int) -> float:

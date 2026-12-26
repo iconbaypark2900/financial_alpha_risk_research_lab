@@ -79,6 +79,9 @@ NautilusTrader, `[all]` adds both plus pytest. A CI job installs the minimal
 form and asserts the degradation, because that claim had been checked only by
 hand until it wasn't — and when it finally was, it failed.
 
+The standards the code follows, and what is not enforced yet, are in
+[`docs/STANDARDS.md`](docs/STANDARDS.md).
+
 ## Deliberately out of scope
 
 - **Neo4j / knowledge graph.** PRD 04 NG3: *"Not a graph database application.

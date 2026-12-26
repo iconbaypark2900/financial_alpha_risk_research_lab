@@ -53,11 +53,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import TYPE_CHECKING, Any
 
 import duckdb
+
+if TYPE_CHECKING:
+    import numpy as np
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS datasets (
@@ -106,16 +110,16 @@ class LookAheadContamination(PointInTimeError):
 class PointInTimeStore:
     """Bitemporal fact store with immutable dataset versions.
 
-        store = PointInTimeStore("research.duckdb")
-        store.register_dataset("fundamentals", point_in_time=True)
+    store = PointInTimeStore("research.duckdb")
+    store.register_dataset("fundamentals", point_in_time=True)
 
-        version = store.append_facts("fundamentals", [
-            {"entity_id": "AAPL", "field": "eps", "value": 1.29,
-             "effective_date": "2023-09-30", "knowledge_date": "2023-11-02"},
-        ])
+    version = store.append_facts("fundamentals", [
+        {"entity_id": "AAPL", "field": "eps", "value": 1.29,
+         "effective_date": "2023-09-30", "knowledge_date": "2023-11-02"},
+    ])
 
-        store.as_of("fundamentals", "2023-12-01")   # sees the 1.29
-        store.as_of("fundamentals", "2023-10-01")   # sees nothing: not yet known
+    store.as_of("fundamentals", "2023-12-01")   # sees the 1.29
+    store.as_of("fundamentals", "2023-10-01")   # sees nothing: not yet known
     """
 
     def __init__(self, db_path: str | Path = "research_data.duckdb") -> None:
@@ -217,7 +221,7 @@ class PointInTimeStore:
                 "ORDER BY version_number", [dataset_id]).fetchall()
         cols = ["version_id", "version_number", "content_hash", "row_count",
                 "knowledge_date", "note"]
-        return [dict(zip(cols, r)) for r in rows]
+        return [dict(zip(cols, r, strict=True)) for r in rows]
 
     def current_version(self, dataset_id: str) -> str | None:
         vs = self.versions(dataset_id)
@@ -254,7 +258,7 @@ class PointInTimeStore:
             rows = conn.execute(sql, args).fetchall()
         cols = ["entity_id", "field", "value", "effective_date", "knowledge_date",
                 "is_restatement", "source", "version_id"]
-        return [dict(zip(cols, r)) for r in rows]
+        return [dict(zip(cols, r, strict=True)) for r in rows]
 
     def as_reported(self, dataset_id: str, entity_id: str, field: str,
                     effective_date: str | date,
@@ -280,7 +284,7 @@ class PointInTimeStore:
             return None
         cols = ["entity_id", "field", "value", "effective_date", "knowledge_date",
                 "is_restatement", "source", "version_id"]
-        return dict(zip(cols, row))
+        return dict(zip(cols, row, strict=True))
 
     def latest_including_restatements(self, dataset_id: str, entity_id: str,
                                       field: str, effective_date: str | date, *,
@@ -314,7 +318,7 @@ class PointInTimeStore:
             raise PointInTimeError(f"no fact for {entity_id}/{field}/{effective_date}")
         cols = ["entity_id", "field", "value", "effective_date", "knowledge_date",
                 "is_restatement", "source", "version_id"]
-        result = dict(zip(cols, row))
+        result = dict(zip(cols, row, strict=True))
         first = self.as_reported(dataset_id, entity_id, field, effective_date)
         result["look_ahead_contaminated"] = True
         result["as_first_reported"] = first["value"] if first else None
@@ -375,7 +379,7 @@ class PointInTimeStore:
               start: str | date | None = None, end: str | date | None = None,
               knowledge_date: str | date | None = None,
               complete_cases: bool = False
-              ) -> tuple[list[str], list[str], "np.ndarray"]:
+              ) -> tuple[list[str], list[str], np.ndarray]:
         """A cross-section: (dates, entities, values) with NaN where absent.
 
         Returns as-first-reported values, like `series`, for every entity on a
@@ -407,7 +411,7 @@ class PointInTimeStore:
         for entity in entities:
             dates, values = self.series(dataset_id, entity, field, start=start,
                                         end=end, knowledge_date=knowledge_date)
-            columns[entity] = dict(zip(dates, values))
+            columns[entity] = dict(zip(dates, values, strict=True))
 
         axis = sorted(set().union(*(set(c) for c in columns.values())))
         if not axis:
@@ -423,7 +427,7 @@ class PointInTimeStore:
 
         if complete_cases:
             keep = ~np.isnan(matrix).any(axis=1)
-            axis = [d for d, k in zip(axis, keep) if k]
+            axis = [d for d, k in zip(axis, keep, strict=True) if k]
             matrix = matrix[keep]
             if not axis:
                 raise PointInTimeError(
@@ -488,7 +492,7 @@ class PointInTimeStore:
                 "AND is_restatement ORDER BY knowledge_date", [dataset_id]).fetchall()
         cols = ["entity_id", "field", "value", "effective_date", "knowledge_date",
                 "source", "version_id"]
-        return [dict(zip(cols, r)) for r in rows]
+        return [dict(zip(cols, r, strict=True)) for r in rows]
 
     # ---- helpers -----------------------------------------------------------
     def _assert_known(self, dataset_id: str) -> None:

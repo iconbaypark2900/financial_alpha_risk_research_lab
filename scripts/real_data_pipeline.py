@@ -30,9 +30,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.research_integrity import (  # noqa: E402
-    ExperimentLog,
-    ProtectedHoldout,
-    Study,
     TrialCounter,
     deflated_sharpe_ratio,
 )
@@ -44,8 +41,8 @@ from src.research_integrity.ingest import (  # noqa: E402
     vintage_facts,
 )
 from src.research_integrity.point_in_time import PointInTimeStore  # noqa: E402
-from src.research_integrity.workspace import Workspace  # noqa: E402
 from src.research_integrity.search import crossover_grid, null_benchmark  # noqa: E402
+from src.research_integrity.workspace import Workspace  # noqa: E402
 
 DATA = ROOT / "data"
 VINTAGES = ("2024-02-15", "2024-06-15")

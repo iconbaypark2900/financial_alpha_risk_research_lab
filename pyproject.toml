@@ -59,3 +59,44 @@ testpaths = ["tests"]
 # "No module named 'src'". A test suite that works under one invocation is a
 # test suite most CI configurations will not run.
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Retired code, kept as a record of what was replaced and why. Nothing runs it.
+extend-exclude = ["docs/superseded"]
+
+[tool.ruff.lint]
+# Each family enforces a written standard; docs/STANDARDS.md gives the sources.
+#   E, W   pycodestyle   PEP 8 layout
+#   F      pyflakes      undefined and unused names
+#   I      isort         PEP 8 import order
+#   N      pep8-naming   PEP 8 names
+#   D      pydocstyle    PEP 257 docstrings, sections in the Google layout
+#   UP     pyupgrade     syntax of the oldest supported Python
+#   B      bugbear       likely bugs
+#   C4     comprehensions
+#   SIM    simpler control flow
+#   S      bandit        security checks
+# Selected explicitly: the default rule set changes between ruff releases.
+select = ["E", "W", "F", "I", "N", "D", "UP", "B", "C4", "SIM", "S"]
+# Not enforced yet: D1 (a docstring on every public name), D205/D415 (a one-line
+# summary ending in a full stop) and N818 (exception names ending in Error: the
+# seven names are public). docs/STANDARDS.md says how many places each covers.
+ignore = ["D1", "D205", "D415", "N818"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# pytest's own idiom is the bare assert.
+# The tests start git and this project's own interpreter with fixed arguments,
+# and use `random` only to have something a seed can reproduce.
+"tests/**" = ["S101", "S108", "S311", "S603", "S607"]
+# The address comes from the caller of a library function, never from input the
+# project receives; the callers in scripts/ pass https constants.
+"src/research_integrity/{ingest,mirror}.py" = ["S310"]
+# Runs git with fixed arguments.
+"src/research_integrity/run_record.py" = ["E501", "S603", "S607"]
+# SQLite takes the text of RAISE(ABORT, ...) as one literal, so it stays long.
+"src/research_integrity/{holdout,trial_counter}.py" = ["E501"]

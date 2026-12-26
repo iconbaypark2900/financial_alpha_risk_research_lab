@@ -24,8 +24,10 @@ nobody had at the time.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field as dataclass_field
-from typing import Any, Iterator, Sequence
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from typing import Any
 
 DEFAULT_TAGS = {
     "book_equity": ("StockholdersEquity", "us-gaap", "USD"),

@@ -8,8 +8,6 @@ and a shared peak. Each of those has a test below named after it.
 """
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import pytest
 
@@ -33,7 +31,8 @@ COV = np.array([[0.0001, 0.00002], [0.00002, 0.00009]])
 def test_the_seed_is_required():
     """No default. An unseeded distribution looks exactly like a seeded one and
     cannot be reproduced, which is the failure FR-23 exists to prevent — and
-    finGuard called np.random.multivariate_normal with no random_state at all."""
+    finGuard called np.random.multivariate_normal with no random_state at all.
+    """
     with pytest.raises(TypeError, match="seed"):
         simulate(MU, COV, n_paths=10, horizon=10)      # type: ignore[call-arg]
 
@@ -74,7 +73,8 @@ def test_each_paths_drawdown_is_computed_from_its_own_peak():
 
 def test_a_rising_path_does_not_throttle_a_falling_one():
     """The consequence, stated directly: outcomes must not depend on how many
-    other paths were simulated alongside them, nor on their order."""
+    other paths were simulated alongside them, nor on their order.
+    """
     result = simulate(MU, COV, seed=11, n_paths=40, horizon=90, keep_paths=True)
     best = int(np.argmax(result.terminal_values))
     worst = int(np.argmin(result.terminal_values))
@@ -103,7 +103,7 @@ def test_returns_are_measured_against_the_initial_value():
 
 
 def test_annualisation_over_a_full_year_is_the_identity():
-    """horizon == trading_days means the annualised return equals the total."""
+    """Horizon == trading_days means the annualised return equals the total."""
     result = SimulationResult(
         terminal_values=np.array([110.0, 90.0]), max_drawdowns=np.zeros(2),
         initial_value=100.0, horizon=252, seed=0,
@@ -124,8 +124,9 @@ def test_a_half_year_horizon_annualises_by_squaring():
 
 
 def test_terminal_dispersion_is_not_called_a_sharpe_ratio():
-    """finGuard reported the cross-path spread of terminal outcomes as
-    `volatility` and mean/that as `sharpe_ratio`. It is neither."""
+    """FinGuard reported the cross-path spread of terminal outcomes as
+    `volatility` and mean/that as `sharpe_ratio`. It is neither.
+    """
     stats = statistics(simulate(MU, COV, seed=5, n_paths=100, horizon=60))
     assert hasattr(stats, "terminal_dispersion")
     assert not hasattr(stats, "sharpe_ratio")
@@ -136,7 +137,8 @@ def test_terminal_dispersion_is_not_called_a_sharpe_ratio():
 
 def test_a_zero_variance_simulation_is_exactly_computable():
     """With no covariance every draw equals the mean, so every path is the same
-    deterministic compounding and the terminal value has a closed form."""
+    deterministic compounding and the terminal value has a closed form.
+    """
     mu = np.array([0.001])
     cov = np.zeros((1, 1))
     horizon = 100
@@ -177,7 +179,8 @@ def test_the_drawdown_throttle_reduces_exposure():
 
 def test_the_kelly_target_defaults_to_half():
     """Full Kelly is growth-optimal and far too volatile to trade; Thorp says so
-    and the default follows him rather than the formula."""
+    and the default follows him rather than the formula.
+    """
     from src.portfolio.kelly import portfolio_kelly
 
     full = portfolio_kelly(MU, COV).weights
@@ -186,8 +189,9 @@ def test_the_kelly_target_defaults_to_half():
 
 
 def test_a_singular_covariance_propagates_rather_than_falling_back():
-    """finGuard's Kelly returned equal weights on a singular covariance, so the
-    simulator's rebalancing silently degraded to equal-weight."""
+    """FinGuard's Kelly returned equal weights on a singular covariance, so the
+    simulator's rebalancing silently degraded to equal-weight.
+    """
     singular = np.array([[0.0001, 0.0001], [0.0001, 0.0001]])
     with pytest.raises(KellyError, match="singular"):
         simulate(MU, singular, seed=0, n_paths=5, horizon=10)
@@ -214,7 +218,7 @@ def test_a_ruined_path_stops_at_zero_rather_than_going_negative():
 # --- stress ----------------------------------------------------------------
 
 def test_the_volatility_multiplier_multiplies_volatility_not_variance():
-    """finGuard scaled the covariance directly, so a scenario documented as a
+    """FinGuard scaled the covariance directly, so a scenario documented as a
     3x volatility shock delivered sqrt(3) = 1.73x — barely half the stress it
     claimed, in the scenario that matters most.
 
@@ -224,8 +228,8 @@ def test_the_volatility_multiplier_multiplies_volatility_not_variance():
     below, which pins that compression deliberately. A test of the scaling has
     to isolate the scaling.
     """
-    kwargs = dict(n_paths=2000, horizon=252, weights=[1.0, 1.0],
-                  drawdown_limit=None)
+    kwargs = {"n_paths": 2000, "horizon": 252, "weights": [1.0, 1.0],
+                  "drawdown_limit": None}
     base = simulate(MU, COV, seed=4, **kwargs)
     shocked = stress(MU, COV, scenarios={"triple": {"volatility_multiplier": 3.0}},
                      seed=4, **kwargs)["triple"]
@@ -249,7 +253,7 @@ def test_the_throttle_compresses_a_volatility_shock():
     than the shock itself. That is the control working, and it is also why it
     must not be left on when measuring the shock.
     """
-    kwargs = dict(n_paths=2000, horizon=252, weights=[1.0, 1.0])
+    kwargs = {"n_paths": 2000, "horizon": 252, "weights": [1.0, 1.0]}
     scenario = {"triple": {"volatility_multiplier": 3.0}}
 
     free = (np.std(stress(MU, COV, scenarios=scenario, seed=4,
@@ -378,7 +382,8 @@ def test_idle_cash_earns_the_risk_free_rate():
 
 def test_an_asymmetric_covariance_is_refused_even_with_explicit_weights():
     """Explicit weights bypass portfolio_kelly, and numpy then accepts an
-    asymmetric covariance with only a RuntimeWarning pytest hides by default."""
+    asymmetric covariance with only a RuntimeWarning pytest hides by default.
+    """
     asymmetric = np.array([[1e-4, 5e-3], [2e-5, 9e-5]])
     with pytest.raises(SimulationError, match="symmetric"):
         simulate(MU, asymmetric, seed=0, n_paths=5, horizon=10,
@@ -393,7 +398,8 @@ def test_results_can_be_compared():
 
 def test_var_is_a_positive_loss_matching_the_drawdown_module():
     """The identically-named quantity carried opposite signs across two modules
-    of one package."""
+    of one package.
+    """
     from src.portfolio.drawdown import historical_var
 
     stats = statistics(simulate(MU, COV, seed=3, n_paths=500, horizon=126))
@@ -406,7 +412,8 @@ def test_var_is_a_positive_loss_matching_the_drawdown_module():
 def test_ruined_paths_are_accepted_by_the_drawdown_primitives():
     """simulate(keep_paths=True) was emitting equity curves this package's own
     drawdown functions refused, so the verification test only passed because its
-    parameters happened not to ruin anything."""
+    parameters happened not to ruin anything.
+    """
     from src.portfolio.drawdown import max_drawdown
 
     result = simulate([-0.5], [[0.25]], seed=0, n_paths=50, horizon=100,

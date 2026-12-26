@@ -38,13 +38,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import sqlite3
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS holdout_periods (
@@ -135,7 +135,7 @@ END;
 
 
 def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class HoldoutViolation(RuntimeError):
@@ -145,19 +145,19 @@ class HoldoutViolation(RuntimeError):
 class ProtectedHoldout:
     """A period of data that ordinary backtests cannot reach.
 
-        holdout = ProtectedHoldout("research.db")
-        holdout.define("sp500", start="2023-01-01", end="2024-12-31")
+    holdout = ProtectedHoldout("research.db")
+    holdout.define("sp500", start="2023-01-01", end="2024-12-31")
 
-        # ordinary research: refused
-        holdout.assert_ordinary_access("sp500", "2020-01-01", "2023-06-30")
+    # ordinary research: refused
+    holdout.assert_ordinary_access("sp500", "2020-01-01", "2023-06-30")
 
-        # deliberate access: predict first
-        reg = holdout.preregister(
-            "sp500", strategy_family="momentum", params={"lookback": 20},
-            hypothesis="20-day momentum survives out of sample",
-            expected_result="Sharpe between 0.4 and 0.8 annualised",
-            researcher="alice")
-        verdict = holdout.evaluate(reg, observed={"sharpe": 0.31})
+    # deliberate access: predict first
+    reg = holdout.preregister(
+        "sp500", strategy_family="momentum", params={"lookback": 20},
+        hypothesis="20-day momentum survives out of sample",
+        expected_result="Sharpe between 0.4 and 0.8 annualised",
+        researcher="alice")
+    verdict = holdout.evaluate(reg, observed={"sharpe": 0.31})
     """
 
     def __init__(self, db_path: str | Path = "research_integrity.db") -> None:

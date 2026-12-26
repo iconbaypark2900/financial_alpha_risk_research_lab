@@ -150,7 +150,7 @@ class KellyAllocation:
     def is_levered(self) -> bool:
         return self.cash_weight < 0.0
 
-    def scaled(self, fraction: float = HALF_KELLY) -> "KellyAllocation":
+    def scaled(self, fraction: float = HALF_KELLY) -> KellyAllocation:
         """The same allocation at a fraction of full Kelly."""
         if not 0.0 < fraction <= 1.0:
             raise KellyError(f"fraction must be in (0, 1], got {fraction}")

@@ -23,7 +23,6 @@ from src.portfolio.kelly import (
     portfolio_kelly,
 )
 
-
 # --- single bet: Kelly (1956), f* = (bp - q) / b ---------------------------
 
 @pytest.mark.parametrize("win_prob, ratio, expected", [
@@ -37,13 +36,14 @@ def test_kelly_fraction_matches_the_published_formula(win_prob, ratio, expected)
 
 
 def test_a_fair_coin_at_even_money_is_not_worth_betting():
-    """p = 0.5, b = 1 gives exactly zero. The boundary the formula exists for."""
+    """P = 0.5, b = 1 gives exactly zero. The boundary the formula exists for."""
     assert kelly_fraction(0.5, 1.0) == pytest.approx(0.0)
 
 
 def test_a_negative_edge_returns_a_negative_fraction():
-    """finGuard clamped this to 0, reporting "do not bet" and "bet the other
-    side at 40% of capital" as the same number. The sign is information."""
+    """FinGuard clamped this to 0, reporting "do not bet" and "bet the other
+    side at 40% of capital" as the same number. The sign is information.
+    """
     assert kelly_fraction(0.3, 1.0) == pytest.approx(-0.4)
     assert kelly_fraction(0.4, 1.0) < 0
 
@@ -71,7 +71,8 @@ def test_growth_rate_matches_the_formula_by_hand():
 
 def test_the_kelly_fraction_maximises_the_growth_rate():
     """The property that makes it the Kelly fraction at all. Checked by search
-    rather than assumed: no nearby bet size does better."""
+    rather than assumed: no nearby bet size does better.
+    """
     p, b = 0.6, 1.0
     best = kelly_fraction(p, b)
     at_best = growth_rate(best, p, b)
@@ -80,9 +81,10 @@ def test_the_kelly_fraction_maximises_the_growth_rate():
 
 
 def test_growth_rate_is_not_nan_when_winning_is_certain():
-    """finGuard returned nan for p = 1, because 0 * log(0) is nan rather than
+    """FinGuard returned nan for p = 1, because 0 * log(0) is nan rather than
     the 0 the limit gives — and a nan compares False against everything, so it
-    does not look like an error, it looks like a bet never worth taking."""
+    does not look like an error, it looks like a bet never worth taking.
+    """
     result = growth_rate(1.0, 1.0, 2.0)
     assert not math.isnan(result)
     assert result == pytest.approx(math.log(3.0))
@@ -97,7 +99,8 @@ def test_betting_everything_with_any_chance_of_losing_is_ruin():
 
 def test_portfolio_kelly_matches_the_closed_form_on_a_diagonal_covariance():
     """Independent assets: w_i = mu_i / var_i, computable by hand.
-    0.10/0.04 = 2.5 and 0.05/0.01 = 5.0."""
+    0.10/0.04 = 2.5 and 0.05/0.01 = 5.0.
+    """
     allocation = portfolio_kelly([0.10, 0.05], np.diag([0.04, 0.01]))
     assert allocation.weights == pytest.approx([2.5, 5.0])
 
@@ -144,7 +147,8 @@ def test_negative_weights_are_not_sign_flipped():
 def test_the_risk_free_rate_is_subtracted():
     """The optimum is inv(S) @ (mu - r*1). finGuard used inv(S) @ mu, and
     carried an unused `self.risk_free_rate = 0.02` — the intent was there and
-    the wiring was not."""
+    the wiring was not.
+    """
     without = portfolio_kelly([0.10, 0.05], np.diag([0.04, 0.01]))
     with_rate = portfolio_kelly([0.10, 0.05], np.diag([0.04, 0.01]),
                                 risk_free_rate=0.02)
@@ -162,7 +166,8 @@ def test_an_asset_earning_exactly_the_risk_free_rate_gets_no_weight():
 
 def test_correlation_reduces_the_position_in_two_similar_assets():
     """The reason a covariance is used rather than variances: two assets that
-    move together are one bet, and Kelly must not size them as two."""
+    move together are one bet, and Kelly must not size them as two.
+    """
     mu = [0.05, 0.05]
     independent = portfolio_kelly(mu, np.array([[0.04, 0.0], [0.0, 0.04]]))
     correlated = portfolio_kelly(mu, np.array([[0.04, 0.036], [0.036, 0.04]]))
@@ -179,8 +184,9 @@ def test_scaling_to_half_kelly_scales_the_weights_and_the_cash():
 # --- refusals --------------------------------------------------------------
 
 def test_a_singular_covariance_raises_rather_than_returning_equal_weights():
-    """finGuard caught LinAlgError and returned equal weights, which turns a
-    linear dependence in the data into a plausible-looking portfolio."""
+    """FinGuard caught LinAlgError and returned equal weights, which turns a
+    linear dependence in the data into a plausible-looking portfolio.
+    """
     singular = np.array([[0.04, 0.04], [0.04, 0.04]])
     with pytest.raises(KellyError, match="singular"):
         portfolio_kelly([0.10, 0.05], singular)
@@ -213,7 +219,8 @@ def test_bad_single_bet_inputs_are_refused(p, b):
 def test_a_non_finite_risk_free_rate_is_refused():
     """It was unvalidated, so a NaN rate produced a NaN allocation with no
     error — and a NaN portfolio still looks like a portfolio, which is the
-    failure mode `growth_rate`'s docstring calls out one function earlier."""
+    failure mode `growth_rate`'s docstring calls out one function earlier.
+    """
     with pytest.raises(KellyError, match="risk_free_rate must be finite"):
         portfolio_kelly(MU_OK, COV_OK, risk_free_rate=float("nan"))
     with pytest.raises(KellyError, match="risk_free_rate must be finite"):
@@ -236,14 +243,16 @@ def test_a_symmetric_but_non_psd_covariance_is_refused():
 
 def test_a_valid_covariance_is_still_accepted():
     """The PSD check must not reject real covariances, including singular-ish
-    ones that are merely ill-conditioned but genuinely PSD."""
+    ones that are merely ill-conditioned but genuinely PSD.
+    """
     fine = np.array([[1e-4, 2e-5], [2e-5, 9e-5]])
     assert portfolio_kelly(MU_OK, fine).weights.shape == (2,)
 
 
 def test_allocations_can_be_compared_and_are_not_ambiguous():
     """Frozen dataclasses holding ndarrays raise on `==` unless the array fields
-    are excluded from comparison. RiskMetrics did this and these did not."""
+    are excluded from comparison. RiskMetrics did this and these did not.
+    """
     a = portfolio_kelly(MU_OK, COV_OK)
     b = portfolio_kelly(MU_OK, COV_OK)
     assert a == b                      # would raise ValueError before

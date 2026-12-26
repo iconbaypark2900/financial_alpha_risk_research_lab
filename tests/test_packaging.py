@@ -95,7 +95,8 @@ def test_the_struck_libraries_have_not_returned(pinned):
 def test_pytest_is_configured_to_run_from_any_directory(pyproject):
     """The bug this file was added alongside: without `pythonpath`, the suite
     ran only when pytest was invoked from the repository root, which is not how
-    most CI configurations invoke it."""
+    most CI configurations invoke it.
+    """
     options = pyproject["tool"]["pytest"]["ini_options"]
     assert options["pythonpath"] == ["."]
     assert options["testpaths"] == ["tests"]
@@ -103,7 +104,8 @@ def test_pytest_is_configured_to_run_from_any_directory(pyproject):
 
 def test_there_is_no_second_pytest_config():
     """pytest.ini was merged into pyproject.toml. Two config files means one of
-    them is silently ignored, and which one depends on the pytest version."""
+    them is silently ignored, and which one depends on the pytest version.
+    """
     for stray in ("pytest.ini", "tox.ini", "setup.cfg"):
         assert not (ROOT / stray).exists(), (
             f"{stray} is back; pytest configuration lives in pyproject.toml")
