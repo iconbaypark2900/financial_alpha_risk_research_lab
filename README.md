@@ -52,7 +52,7 @@ capability: the controls must exist before the thing they constrain.
   requires re-execution to produce identical results, and `replay()` enforces
   that by restoring seeds, re-running, and comparing hashes. Adopting MLflow
   would meet the letter of the instruction by weakening the requirement it was
-  named to serve. Recorded in `.spark-flow/memory/decisions.md`; revisit as an
+  named to serve. Recorded in `docs/DECISIONS.md`; revisit as an
   export layer if the team wants the UI.
 - **FR-19 is only partially met.** The engine is wired and FR-21 holds and is
   audited, but *partial fills* need order-book depth this project does not have.

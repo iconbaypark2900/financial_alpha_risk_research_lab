@@ -21,7 +21,7 @@ the letter of "use MLflow" by weakening the requirement it was named to serve.
 
 If the team wants MLflow's UI and artifact storage, the shape is an EXPORT from
 these tables — not moving the system of record into a store that cannot enforce
-FR-23. See .spark-flow/memory/decisions.md.
+FR-23. See docs/DECISIONS.md.
 
 WHAT MAKES THIS DIFFERENT FROM LOGGING
 

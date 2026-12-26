@@ -161,3 +161,6 @@ experiments/
 *.pem
 *.crt
 *.cert
+
+# Working notes of local agent tools
+.spark-flow/

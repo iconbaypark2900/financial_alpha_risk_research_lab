@@ -12,7 +12,7 @@ nearly every architectural point:
 | "Neo4j for issuer, insider, sector … graphs" | NG3: *"Not a graph database application. Neo4j struck."* |
 | "vectorbt / Backtrader for backtests" | §3: *"Whatever is chosen, Backtrader should be struck."* |
 | "Vault for secrets. OPA for access policies" | Out of scope — *"controls that purchase against a threat model that does not exist"* |
-| "MLflow for experiments and models" | Ratified 2026-08-28 as SQLite; see `.spark-flow/memory/decisions.md` |
+| "MLflow for experiments and models" | Ratified 2026-08-28 as SQLite; see `docs/DECISIONS.md` |
 | "Qdrant for embeddings", "OpenSearch … document index" | No retrieval component exists or is planned |
 
 ## Why they were doing damage
@@ -25,7 +25,7 @@ the tree. Two concrete consequences, both traced back here:
    `opensearch-py`, `torch`, `transformers`, `vectorbt`, the Vault/OPA-era auth
    stack. Including `backtrader`, after PRD 04 struck it by name.
 
-2. **`.spark-flow/memory/tasks/backlog.yaml` recommended "add retrieval quality
+2. **The project's backlog (since removed) recommended "add retrieval quality
    checks" and "prototype semantic retrieval behind the baseline"** for a
    repository with no retrieval. That came from `research_rag_service` in the
    `.xml` here — *"Index research documents and filings"*, *"Serve hybrid
