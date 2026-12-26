@@ -94,8 +94,7 @@ Pattern: `python-cli`
 
 ## Related
 
-- [project_profile.yaml](../.spark-flow/project_profile.yaml)
-- [.spark-flow/README.md](../.spark-flow/README.md)
+- [Decisions](DECISIONS.md)
 - Task: `finguard-proof-001` (closed L1)
 - Merge plan: [docs/merge_plans/finGuard_to_financial_alpha_risk_research_lab_integration_plan.md](merge_plans/finGuard_to_financial_alpha_risk_research_lab_integration_plan.md)
 
@@ -107,7 +106,7 @@ Pattern: `python-cli`
 
 | Control | Status | Evidence |
 |---------|--------|----------|
-| `paper_trading_mode = True` / no live API keys in `.spark-flow/` | PASS | No live brokerage keys found in repo; yfinance used read-only |
+| `paper_trading_mode = True` / no live API keys in the repo | PASS | No live brokerage keys found in repo; yfinance used read-only |
 | Backtest outputs labeled as research | PASS | outputs directory is gitignored; no production trade signals |
 | risk_metric boundaries documented | PASS | KellyCriterion caps at 1.0; DrawdownManager default max 20% |
 | finGuard integration: kelly/drawdown/simulator | PASS | L4 merge complete; 23 tests green; execution owner Hermes |

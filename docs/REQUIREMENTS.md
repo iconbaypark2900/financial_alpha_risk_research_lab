@@ -125,7 +125,7 @@ record can name a specific 1,407,496,523-byte file by digest rather than a URL.
 re-executes, and compares a canonical hash against the one stored at the time; a
 test consumes an unrecorded random source and requires the replay to catch it.
 This is why the log is SQLite rather than the MLflow the PRD names — MLflow logs
-and never checks. Ratified 2026-08-28 in `.spark-flow/memory/decisions.md`.
+and never checks. Ratified 2026-08-28 in `docs/DECISIONS.md`.
 
 ---
 
