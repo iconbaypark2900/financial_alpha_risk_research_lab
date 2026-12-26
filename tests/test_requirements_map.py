@@ -103,7 +103,8 @@ def test_the_summary_counts_match_the_rows():
 
 def test_the_superseded_specs_are_not_in_the_repository_root():
     """They read as the authoritative spec while sitting there, and they
-    contradict the README on Neo4j, Backtrader, Vault, OPA and MLflow."""
+    contradict the README on Neo4j, Backtrader, Vault, OPA and MLflow.
+    """
     # Only the spec documents themselves. An editable install drops a
     # `financial_alpha_risk_research_lab.egg-info/` directory here, which git
     # ignores and this test used to report as a returned specification.
@@ -116,7 +117,7 @@ def test_the_superseded_specs_are_not_in_the_repository_root():
 
 
 def test_nothing_imports_the_retired_finguard_package():
-    """finGuard is retired to docs/superseded/ with thirteen known defects.
+    """FinGuard is retired to docs/superseded/ with thirteen known defects.
 
     Its own 23 tests still pass from there, which is precisely why the directory
     is a hazard rather than a resource: working-looking code with a sign
@@ -138,7 +139,8 @@ def test_nothing_imports_the_retired_finguard_package():
 
 def test_the_migration_inbox_is_gone():
     """It was an inbox with nothing left to deliver. Everything it held is
-    either superseded, rewritten, or deliberately out of scope."""
+    either superseded, rewritten, or deliberately out of scope.
+    """
     assert not (ROOT / "migration_inbox").exists(), (
         "migration_inbox/ is back. finGuard was retired to "
         "docs/superseded/finGuard/ on 2026-08-28.")
@@ -146,7 +148,8 @@ def test_the_migration_inbox_is_gone():
 
 def test_the_retired_finguard_carries_its_warning():
     """A retired directory without a note explaining why is just an old
-    directory, and the next reader will treat it as a resource."""
+    directory, and the next reader will treat it as a resource.
+    """
     note = ROOT / "docs" / "superseded" / "finGuard" / "RETIRED.md"
     assert note.exists(), "docs/superseded/finGuard/RETIRED.md is missing"
     text = note.read_text(encoding="utf-8")

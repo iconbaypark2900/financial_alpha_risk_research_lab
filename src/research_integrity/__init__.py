@@ -33,6 +33,14 @@ from .cross_validation import (
     assert_no_leakage,
     leakage_report,
 )
+from .execution_costs import (
+    BorrowUnavailable,
+    Instrument,
+    borrow_cost,
+    capacity,
+    check_borrow,
+    execution_cost,
+)
 from .factors import (
     FACTORS,
     Factor,
@@ -45,14 +53,6 @@ from .factors import (
     reversal,
     size,
 )
-from .execution_costs import (
-    BorrowUnavailable,
-    Instrument,
-    borrow_cost,
-    capacity,
-    check_borrow,
-    execution_cost,
-)
 from .holdout import HoldoutViolation, ProtectedHoldout
 from .run_record import (
     ExperimentLog,
@@ -60,6 +60,7 @@ from .run_record import (
     UncommittedCode,
     canonical_hash,
 )
+
 try:  # duckdb is optional; the rest of the module does not need it
     from .point_in_time import (
         LookAheadContamination,
@@ -90,16 +91,6 @@ except ImportError:  # pragma: no cover
     bars_from_prices = None  # type: ignore[assignment]
     per_period_sharpe = None  # type: ignore[assignment]
     run_backtest = None  # type: ignore[assignment]
-from .search import (
-    compare_to_null,
-    crossover_grid,
-    moving_average_crossover,
-    null_benchmark,
-    run_search,
-)
-from .study import ORDER, Study, StudyError
-from .workspace import Workspace, default_home
-from .trial_counter import TrialCounter, TrialCounterError
 from .core import (
     EULER_MASCHERONI,
     NormalDistribution,
@@ -108,6 +99,16 @@ from .core import (
     expected_max_sharpe,
     minimum_backtest_length,
 )
+from .search import (
+    compare_to_null,
+    crossover_grid,
+    moving_average_crossover,
+    null_benchmark,
+    run_search,
+)
+from .study import ORDER, Study, StudyError
+from .trial_counter import TrialCounter, TrialCounterError
+from .workspace import Workspace, default_home
 
 __all__ = [
     "Workspace",

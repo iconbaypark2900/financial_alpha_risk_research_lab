@@ -129,7 +129,7 @@ def null_benchmark_table() -> None:
 def leakage_table() -> None:
     """What naive k-fold would leak, by label horizon."""
     n_obs, n_splits = 1000, 5
-    print(f"## Purged, embargoed cross-validation\n")
+    print("## Purged, embargoed cross-validation\n")
     print(f"{n_obs:,} observations across {n_splits} folds.\n")
     print("| label horizon | observations leaked | leak rate |")
     print("|---:|---:|---:|")

@@ -27,15 +27,6 @@ from .drawdown import (
     throttle,
     ulcer_index,
 )
-from .simulator import (
-    SimulationError,
-    SimulationResult,
-    SimulationStatistics,
-    sample_scenarios,
-    simulate,
-    statistics,
-    stress,
-)
 from .kelly import (
     HALF_KELLY,
     KellyAllocation,
@@ -44,6 +35,15 @@ from .kelly import (
     growth_rate,
     kelly_fraction,
     portfolio_kelly,
+)
+from .simulator import (
+    SimulationError,
+    SimulationResult,
+    SimulationStatistics,
+    sample_scenarios,
+    simulate,
+    statistics,
+    stress,
 )
 
 __all__ = [

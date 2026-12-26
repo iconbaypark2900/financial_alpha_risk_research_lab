@@ -47,7 +47,8 @@ def store(tmp_path: Path) -> PointInTimeStore:
 
 def test_the_panel_keeps_ragged_dates_and_marks_them_nan(store):
     """No forward-fill. A holiday is an absence, and filling it puts a stale
-    price into a ranking against live ones."""
+    price into a ranking against live ones.
+    """
     dates, entities, matrix = store.panel("world", ["SP500", "NIKKEI225"], "close")
     assert dates == ["2019-01-02", "2019-01-03", "2019-01-04"]
     assert entities == ["SP500", "NIKKEI225"]
@@ -118,7 +119,8 @@ def test_the_factor_library_names_the_offending_value():
 def test_restatement_detection_uses_one_query_not_one_per_fact(store):
     """It called as_reported() per incoming fact: 58,699 round trips for a
     six-series cross section, which simply never finished. Correct logic, never
-    run at the scale it would meet."""
+    run at the scale it would meet.
+    """
     index = store.as_reported_index("world")
     assert index[("SP500", "close", "2019-01-02")] == pytest.approx(2510.03)
     assert index[("DCOILWTICO", "close", "2020-04-20")] == pytest.approx(-36.98)

@@ -67,7 +67,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Callable
 
 # Fitted in Almgren et al. (2005) §4.3. Named constants rather than literals so
 # a reader can check them against the paper without reading the arithmetic.

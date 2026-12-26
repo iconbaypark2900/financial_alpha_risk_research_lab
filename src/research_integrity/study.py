@@ -49,14 +49,16 @@ and the dishonest path deliberate, which is weaker than impossible.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 
 def _simple_returns(values: Sequence[float]) -> Any:
     """Period-over-period simple returns. Imported lazily so the study module
-    carries no numpy requirement for callers that only preregister."""
+    carries no numpy requirement for callers that only preregister.
+    """
     import numpy as np
 
     prices = np.asarray(values, dtype=float)

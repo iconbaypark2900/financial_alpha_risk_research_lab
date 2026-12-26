@@ -38,7 +38,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -63,13 +63,13 @@ class Workspace:
     home: Path
 
     @classmethod
-    def open(cls, home: str | Path | None = None) -> "Workspace":
+    def open(cls, home: str | Path | None = None) -> Workspace:
         path = Path(home).expanduser() if home is not None else default_home()
         path.mkdir(parents=True, exist_ok=True)
         manifest = path / MANIFEST
         if not manifest.exists():
             manifest.write_text(json.dumps({
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_at": datetime.now(UTC).isoformat(),
                 "note": ("Deleting this directory resets the global trial count "
                          "and the holdout exhaustion counters. That is the one "
                          "act that defeats the controls; back it up."),
@@ -137,7 +137,7 @@ class Workspace:
         age_days = None
         if created:
             try:
-                age_days = (datetime.now(timezone.utc)
+                age_days = (datetime.now(UTC)
                             - datetime.fromisoformat(created)).total_seconds() / 86400
             except ValueError:
                 age_days = None

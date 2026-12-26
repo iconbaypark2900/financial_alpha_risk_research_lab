@@ -45,10 +45,11 @@ import json
 import math
 import sqlite3
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS trials (
@@ -98,7 +99,7 @@ END;
 
 
 def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class TrialCounterError(RuntimeError):
@@ -257,7 +258,7 @@ class TrialCounter:
                 "WHERE trial_id = ? AND sharpe IS NULL", rows)
 
     @contextmanager
-    def trial(self, dataset_id: str, **kwargs) -> Iterator["_TrialHandle"]:
+    def trial(self, dataset_id: str, **kwargs) -> Iterator[_TrialHandle]:
         """Context manager that counts the trial even if the body raises.
 
         A backtest that crashes, or one the researcher interrupts on seeing an

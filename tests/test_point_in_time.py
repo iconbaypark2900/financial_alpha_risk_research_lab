@@ -62,13 +62,15 @@ def test_the_restatement_becomes_visible_once_it_is_published(restated):
 
 def test_nothing_is_visible_before_it_was_reported(restated):
     """The company had not filed yet; the store must say so rather than
-    reaching forward for a number that existed in the database."""
+    reaching forward for a number that existed in the database.
+    """
     assert restated.as_of("fundamentals", "2023-10-01") == []
 
 
 def test_effective_and_knowledge_dates_are_independent_axes(restated):
     """A query can ask about an old period using only recent knowledge, which is
-    exactly what table-snapshot time travel cannot express."""
+    exactly what table-snapshot time travel cannot express.
+    """
     rows = restated.as_of("fundamentals", "2024-03-01",
                           effective_on_or_before="2023-09-30")
     assert len(rows) == 2
@@ -85,7 +87,8 @@ def test_as_reported_returns_the_first_figure_not_the_best(restated):
 
 def test_reading_restated_values_is_blocked_by_default(restated):
     """'Any run that reads restated values MUST be either blocked or explicitly
-    flagged.' Blocking is the default here; the flag is opt-in."""
+    flagged.' Blocking is the default here; the flag is opt-in.
+    """
     with pytest.raises(LookAheadContamination, match="as-reported"):
         restated.latest_including_restatements(
             "fundamentals", "ACME", "eps", "2023-09-30")
@@ -104,7 +107,8 @@ def test_acknowledged_restatement_reads_carry_the_contamination_flag(restated):
 def test_restatements_are_separate_records_not_overwrites(restated):
     """FR-02 requires restatements as separate versioned records. The original
     must still be readable — an UPDATE would destroy the only evidence of what
-    was actually known."""
+    was actually known.
+    """
     revisions = restated.restatements("fundamentals")
     assert len(revisions) == 1
     assert revisions[0]["value"] == 0.85
@@ -127,7 +131,8 @@ def test_versions_are_content_hashed(restated):
 
 def test_identical_content_hashes_identically(store, tmp_path):
     """So a backtest can record the exact version it used, and a reader can
-    tell whether two runs saw the same bytes."""
+    tell whether two runs saw the same bytes.
+    """
     fact = [{"entity_id": "A", "field": "x", "value": 1.0,
              "effective_date": "2023-01-01", "knowledge_date": "2023-02-01"}]
     store.append_facts("fundamentals", fact)
@@ -147,7 +152,8 @@ def test_every_fact_carries_the_version_that_produced_it(restated):
 
 def test_a_non_point_in_time_dataset_is_refused(tmp_path):
     """'MUST refuse ... rather than warning.' A warning is filtered out of the
-    logs; a refusal changes what the researcher does."""
+    logs; a refusal changes what the researcher does.
+    """
     s = PointInTimeStore(tmp_path / "d.duckdb")
     s.register_dataset("vendor_snapshot", point_in_time=False,
                        pit_note="vendor overwrites history in place; no as-of")
@@ -194,7 +200,8 @@ def test_a_fact_missing_either_date_is_refused(store):
 
 def test_knowledge_before_the_period_began_is_refused(store):
     """A fact cannot be known before the period it describes has started —
-    that is not point-in-time data, it is a data error or a clairvoyant."""
+    that is not point-in-time data, it is a data error or a clairvoyant.
+    """
     with pytest.raises(ValueError, match="precedes effective_date"):
         store.append_facts("fundamentals", [
             {"entity_id": "A", "field": "eps", "value": 1.0,

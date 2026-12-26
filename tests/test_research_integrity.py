@@ -22,20 +22,20 @@ PERIODS_PER_YEAR = 250
 # The DSR paper's worked example (p.10): a strategist reports an annualised
 # Sharpe of 2.5 over 5 daily years, after N=100 trials with V[SR]=1/2 annualised
 # and returns with skew -3, kurtosis 10.
-PAPER_DSR = dict(
-    observed_sharpe=2.5 / math.sqrt(PERIODS_PER_YEAR),
-    n_trials=100,
-    sample_length=1250,
-    skewness=-3.0,
-    kurtosis=10.0,
-    var_trials=0.5 / PERIODS_PER_YEAR,
-)
+PAPER_DSR = {
+    "observed_sharpe": 2.5 / math.sqrt(PERIODS_PER_YEAR),
+    "n_trials": 100,
+    "sample_length": 1250,
+    "skewness": -3.0,
+    "kurtosis": 10.0,
+    "var_trials": 0.5 / PERIODS_PER_YEAR,
+}
 
 # A per-period base case for the invariant tests. Per-period, matching
 # sample_length — an annualised figure here is the units bug this module exists
 # to prevent, and the function now rejects it.
-BASE = dict(observed_sharpe=0.09, n_trials=10, sample_length=1000,
-            skewness=-0.3, kurtosis=4.0, var_trials=0.01)
+BASE = {"observed_sharpe": 0.09, "n_trials": 10, "sample_length": 1000,
+            "skewness": -0.3, "kurtosis": 4.0, "var_trials": 0.01}
 
 
 # --- oracle: values published in the papers ---------------------------------
@@ -65,20 +65,23 @@ def test_reproduces_the_papers_investment_decision():
 
 def test_reproduces_the_minbtl_papers_headline_result():
     """'If only 5 years of data are available, no more than 45 independent
-    model configurations should be tried' — MinBTL paper, Theorem 3.1."""
+    model configurations should be tried' — MinBTL paper, Theorem 3.1.
+    """
     assert ri.minimum_backtest_length(1.0, 45) == pytest.approx(5.0, abs=0.01)
 
 
 def test_minbtl_stays_below_the_papers_stated_upper_bound():
     """Theorem 3.1 states MinBTL < 2 ln[N] / SR^2. The bound is loose, and
-    returning the bound instead of the formula was one of the original bugs."""
+    returning the bound instead of the formula was one of the original bugs.
+    """
     for n in (10, 45, 100, 1000):
         assert ri.minimum_backtest_length(1.0, n) < 2 * math.log(n)
 
 
 def test_expected_max_sharpe_grows_with_trials():
     """'After only 1,000 independent backtests, the expected maximum Sharpe
-    Ratio is 3.26, even if the true SR is zero.'"""
+    Ratio is 3.26, even if the true SR is zero.'
+    """
     assert ri.expected_max_sharpe(1000, var_trials=1.0) == pytest.approx(3.26, abs=0.01)
 
 
@@ -112,7 +115,8 @@ def test_p5_deterministic():
 
 def test_single_trial_carries_no_selection_burden():
     """N=1 is outside the paper's N >> 1 regime; the module's convention is that
-    one trial means nothing to correct for."""
+    one trial means nothing to correct for.
+    """
     assert ri.expected_max_sharpe(1, var_trials=0.5) == 0.0
     assert 0.0 <= ri.deflated_sharpe_ratio(**{**BASE, "n_trials": 1}) <= 1.0
 
@@ -126,7 +130,8 @@ def test_annualised_sharpe_is_rejected_not_silently_answered():
 
 def test_variance_of_trials_is_required():
     """SR_0 cannot be computed without V[{SR_n}]. Defaulting it would invent an
-    answer, which is exactly what the previous version did."""
+    answer, which is exactly what the previous version did.
+    """
     with pytest.raises(TypeError):
         ri.deflated_sharpe_ratio(0.09, 10, 1000, -0.3, 4.0)
 
@@ -150,7 +155,8 @@ def test_non_numeric_input_raises():
 
 def test_inconsistent_moments_raise_rather_than_return_nan():
     """If 1 - g3*SR + (g4-1)/4*SR^2 goes non-positive the statistic is
-    undefined. Refusing is a feature; returning nan is not."""
+    undefined. Refusing is a feature; returning nan is not.
+    """
     with pytest.raises(ValueError):
         ri.deflated_sharpe_ratio(**{**BASE, "observed_sharpe": 0.9,
                                     "skewness": 1.0, "kurtosis": -50.0})

@@ -29,6 +29,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # Installed here and not declared in pyproject.toml: the project's tests
+      # require every declared package to be imported by the code.
+      - run: pip install "ruff~=0.17.8"
+      - run: ruff check .
+
   full:
     name: full install (py${{ matrix.python-version }})
     runs-on: ubuntu-latest

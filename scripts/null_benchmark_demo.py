@@ -58,7 +58,7 @@ def main() -> int:
 
     print(__doc__.strip().splitlines()[0])
     print()
-    print(f"  strategy family : moving-average crossover")
+    print("  strategy family : moving-average crossover")
     print(f"  parameter grid  : {len(grid):,} combinations")
     print(f"  sample          : {returns.size:,} periods")
     print()

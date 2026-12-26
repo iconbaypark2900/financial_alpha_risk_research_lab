@@ -60,7 +60,8 @@ def test_prices_parse_with_knowledge_equal_to_effective():
 
 def test_a_missing_observation_is_dropped_not_carried_forward():
     """FRED writes a lone period where no observation exists. A holiday is an
-    absence; filling it invents a price that was never quoted."""
+    absence; filling it invents a price that was never quoted.
+    """
     with_gap = SP500 + "2016-09-05,.\n2016-09-06,2186.48\n"
     facts = price_facts(with_gap, entity_id="SP500")
     assert len(facts) == 6
@@ -147,7 +148,8 @@ def test_loading_identical_facts_twice_is_idempotent(store):
 
 def test_idempotence_does_not_swallow_a_restatement(store):
     """The revision must still land: identical means identical, and a changed
-    value is not."""
+    value is not.
+    """
     load(store, "gdp", vintage_facts(GDP_FEB, entity_id="GDPC1",
                                      vintage_date="2024-02-15"))
     revised = load(store, "gdp", vintage_facts(GDP_JUN, entity_id="GDPC1",
@@ -196,7 +198,8 @@ def test_a_query_cannot_see_a_period_not_yet_published(macro):
 def test_the_series_returns_the_first_report_not_the_revision(macro):
     """FR-02, on a real revision: 22672.859 was on the wire in February and
     22679.255 replaced it in June. A query after the revision must still get
-    what was knowable at the time it asks about."""
+    what was knowable at the time it asks about.
+    """
     _, february = macro.series("gdp", "GDPC1", "value",
                                start="2023-10-01", end="2023-10-01",
                                knowledge_date="2024-02-15")

@@ -40,8 +40,8 @@ which module you asked.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Sequence
 
 import numpy as np
 
@@ -238,10 +238,7 @@ def risk_metrics(values: Sequence[float], *,
     # and indistinguishable from a computed figure. Degenerate is now infinite,
     # which is both the true value and unmistakable.
     degenerate = sd <= 1e-12 * max(1.0, abs(mean))
-    if degenerate:
-        sharpe = 0.0 if mean == 0.0 else math.copysign(math.inf, mean)
-    else:
-        sharpe = mean / sd
+    sharpe = (0.0 if mean == 0.0 else math.copysign(math.inf, mean)) if degenerate else mean / sd
     scale = math.sqrt(trading_days)
 
     return RiskMetrics(

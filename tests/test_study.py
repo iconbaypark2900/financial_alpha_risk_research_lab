@@ -81,7 +81,8 @@ GRID = [{"fast": f, "slow": s} for f in (5, 10) for s in (20, 30)]
 
 def test_the_order_is_declared_and_refusals_come_first():
     """FR-08 counts backtests EXECUTED, so a study refused at the door must not
-    reach the counter. The declared order encodes that."""
+    reach the counter. The declared order encodes that.
+    """
     assert ORDER.index("require_point_in_time") < ORDER.index("count_trial")
     assert ORDER.index("assert_ordinary_access") < ORDER.index("count_trial")
     assert ORDER.index("open_run_record") < ORDER.index("count_trial")
@@ -102,7 +103,8 @@ def test_a_study_cannot_be_built_with_a_control_missing():
 
 def test_a_non_point_in_time_dataset_is_refused(tmp_path, clean_repo, returns):
     """`require_point_in_time` implements FR-07's refusal precisely and had
-    never been called by anything."""
+    never been called by anything.
+    """
     store = PointInTimeStore(tmp_path / "bad.duckdb")
     store.register_dataset("vendor", point_in_time=False,
                            pit_note="vendor overwrites history in place")
@@ -181,8 +183,9 @@ def test_the_record_names_the_dataset_version_the_store_reported(study, returns)
 
 def test_a_failing_run_is_recorded_as_failed_and_still_counted(study):
     """An unrecorded failure is how a search quietly becomes smaller than it
-    was — the same argument the trial counter makes."""
-    with pytest.raises(Exception):
+    was — the same argument the trial counter makes.
+    """
+    with pytest.raises(RuntimeError, match="trials failed"):
         study.search(np.array([]), GRID, start="2015-01-01", end="2019-12-31")
     runs = study.log.query()
     assert len(runs) == 1
@@ -313,7 +316,8 @@ def test_a_replay_fails_when_new_data_lands_inside_the_range(study):
 def test_the_record_holds_the_full_parameter_set_not_a_count(study):
     """FR-22 asks for the full parameter set and means it: a record saying
     `n_param_sets: 441` documents that a search happened without being
-    sufficient to repeat it."""
+    sufficient to repeat it.
+    """
     import json
 
     result = study.search_series("PRICE", GRID, allow_uncommitted=True)

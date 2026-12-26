@@ -57,7 +57,8 @@ def test_the_digest_identifies_the_archive(mirror, archive):
 
 def test_a_changed_archive_stops_verifying(mirror, archive):
     """The property a URL cannot offer. If the bytes move, the run that named
-    this version was reading something else."""
+    this version was reading something else.
+    """
     with zipfile.ZipFile(archive, "a") as z:
         z.writestr("CIK0000000001.json", "{}")
     assert mirror.verify() is False
@@ -65,7 +66,8 @@ def test_a_changed_archive_stops_verifying(mirror, archive):
 
 def test_the_version_id_is_what_a_run_record_should_name(mirror):
     """FR-06 asks a backtest to record the exact version it used. A URL is not
-    a version; a digest is."""
+    a version; a digest is.
+    """
     version = mirror.version_id()
     assert version.startswith("companyfacts.zip@")
     assert len(version.split("@")[1]) == 16
@@ -106,7 +108,8 @@ def test_iteration_skips_non_company_entries(mirror):
 
 def test_iteration_respects_a_limit(mirror):
     """1.4 GB expands to hundreds of thousands of entries; materialising them is
-    how a mirror becomes an out-of-memory error."""
+    how a mirror becomes an out-of-memory error.
+    """
     assert len(list(mirror.iter_ciks(limit=1))) <= 1
 
 
@@ -121,7 +124,8 @@ def test_a_corrupt_archive_is_refused(tmp_path):
 
 def test_the_existing_parser_reads_mirrored_entries_unchanged(mirror):
     """The reason this archive is the right one: its entries are byte-identical
-    in FORM to what the API returns, so nothing downstream changes."""
+    in FORM to what the API returns, so nothing downstream changes.
+    """
     from src.research_integrity.ingest import concept_facts
 
     facts = concept_facts(mirror.read_cik(320193), entity_id="AAPL",

@@ -24,9 +24,9 @@ from src.research_integrity.holdout import (  # noqa: E402
     ProtectedHoldout,
 )
 
-VALID = dict(strategy_family="momentum",
-             hypothesis="20-day momentum survives out of sample",
-             expected_result="annualised Sharpe between 0.4 and 0.8")
+VALID = {"strategy_family": "momentum",
+             "hypothesis": "20-day momentum survives out of sample",
+             "expected_result": "annualised Sharpe between 0.4 and 0.8"}
 
 
 @pytest.fixture()
@@ -59,7 +59,8 @@ def test_a_dataset_with_no_holdout_is_unrestricted(holdout):
 
 def test_the_holdout_period_cannot_be_moved(holdout):
     """A holdout you can redefine after seeing results is not a holdout — you
-    would simply move it off the period that disagreed with you."""
+    would simply move it off the period that disagreed with you.
+    """
     with pytest.raises(HoldoutViolation, match="cannot be redefined"):
         holdout.define("sp500", start="2024-01-01", end="2024-06-30")
 
@@ -70,9 +71,9 @@ def test_redefining_identically_is_idempotent_not_an_error(holdout):
 
 
 def test_the_period_cannot_be_edited_or_deleted_via_raw_sql(holdout):
-    with sqlite3.connect(holdout.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="immutable"):
-            conn.execute("UPDATE holdout_periods SET end_date = '2023-02-01'")
+    with sqlite3.connect(holdout.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="immutable"):
+        conn.execute("UPDATE holdout_periods SET end_date = '2023-02-01'")
         with pytest.raises(sqlite3.IntegrityError, match="cannot be deleted"):
             conn.execute("DELETE FROM holdout_periods")
 
@@ -86,7 +87,8 @@ def test_evaluation_without_a_registration_is_refused(holdout):
 
 def test_a_registration_buys_exactly_one_look(holdout):
     """The rule that stops drift. Wanting a second look means writing down a
-    second prediction, under your name, before taking it."""
+    second prediction, under your name, before taking it.
+    """
     reg = holdout.preregister("sp500", **VALID)
     holdout.evaluate(reg, observed={"sharpe": 0.31})
     with pytest.raises(HoldoutViolation, match="already spent"):
@@ -102,26 +104,27 @@ def test_an_empty_prediction_is_refused(holdout, field):
 
 def test_a_vacuous_expected_result_is_refused(holdout):
     """'we will see' constrains nothing at evaluation time, which is the entire
-    function of writing it down beforehand."""
+    function of writing it down beforehand.
+    """
     with pytest.raises(ValueError, match="falsifiable"):
         holdout.preregister("sp500", **{**VALID, "expected_result": "good"})
 
 
 def test_a_registration_is_immutable(holdout):
     reg = holdout.preregister("sp500", **VALID)
-    with sqlite3.connect(holdout.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="immutable"):
-            conn.execute(
-                "UPDATE preregistrations SET expected_result = 'Sharpe above 2.0' "
-                "WHERE registration_id = ?", (reg,))
+    with sqlite3.connect(holdout.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="immutable"):
+        conn.execute(
+            "UPDATE preregistrations SET expected_result = 'Sharpe above 2.0' "
+            "WHERE registration_id = ?", (reg,))
 
 
 def test_registrations_cannot_be_deleted(holdout):
     """Deleting one would hide a look at the holdout."""
     holdout.preregister("sp500", **VALID)
-    with sqlite3.connect(holdout.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="permanent"):
-            conn.execute("DELETE FROM preregistrations")
+    with sqlite3.connect(holdout.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="permanent"):
+        conn.execute("DELETE FROM preregistrations")
 
 
 def test_the_registration_is_content_hashed(holdout):
@@ -151,7 +154,8 @@ def test_a_second_look_at_the_same_family_is_flagged(holdout):
 
 def test_the_warning_escalates_with_repeated_looks(holdout):
     """A second look is a caveat; a tenth means the holdout is in-sample data
-    still being described as out-of-sample. The warning should say so."""
+    still being described as out-of-sample. The warning should say so.
+    """
     for _ in range(5):
         reg = holdout.preregister("sp500", **VALID)
         result = holdout.evaluate(reg, observed={"sharpe": 0.3})
@@ -168,7 +172,8 @@ def test_different_families_do_not_exhaust_each_other(holdout):
 
 def test_the_result_cannot_be_displayed_without_the_warning(holdout):
     """The warning travels with the result rather than needing a second call —
-    a caller rendering the Sharpe necessarily has the exhaustion status too."""
+    a caller rendering the Sharpe necessarily has the exhaustion status too.
+    """
     for _ in range(2):
         reg = holdout.preregister("sp500", **VALID)
         result = holdout.evaluate(reg, observed={"sharpe": 0.3})
@@ -177,19 +182,21 @@ def test_the_result_cannot_be_displayed_without_the_warning(holdout):
 
 def test_evaluations_are_permanent(holdout):
     """Deleting one would reset the exhaustion count, which is the number the
-    whole requirement turns on."""
+    whole requirement turns on.
+    """
     reg = holdout.preregister("sp500", **VALID)
     holdout.evaluate(reg, observed={"sharpe": 0.31})
-    with sqlite3.connect(holdout.db_path) as conn:
-        with pytest.raises(sqlite3.IntegrityError, match="permanent"):
-            conn.execute("DELETE FROM holdout_evaluations")
+    with sqlite3.connect(holdout.db_path) as conn, \
+            pytest.raises(sqlite3.IntegrityError, match="permanent"):
+        conn.execute("DELETE FROM holdout_evaluations")
         with pytest.raises(sqlite3.IntegrityError, match="permanent"):
             conn.execute("UPDATE holdout_evaluations SET observed_json = '{}'")
 
 
 def test_the_prediction_is_recorded_alongside_the_outcome(holdout):
     """So a reader can compare what was predicted with what happened, which is
-    the only thing that makes pre-registration worth the friction."""
+    the only thing that makes pre-registration worth the friction.
+    """
     reg = holdout.preregister("sp500", **VALID)
     result = holdout.evaluate(reg, observed={"sharpe": 0.12})
     assert result["expected_result"] == VALID["expected_result"]

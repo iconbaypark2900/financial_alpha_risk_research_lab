@@ -40,7 +40,8 @@ def noise(n=1500, seed=42):
 
 def trending(n=1500, seed=7):
     """Returns with genuine, exploitable momentum: a slow drift the crossover
-    rule is designed to catch, plus noise."""
+    rule is designed to catch, plus noise.
+    """
     rng = np.random.default_rng(seed)
     signal = np.sin(np.linspace(0, 12 * np.pi, n)) * 0.004
     return signal + rng.standard_normal(n) * 0.004
@@ -53,7 +54,8 @@ SMALL_GRID = [{"fast": f, "slow": s} for f in (5, 10, 20) for s in (30, 50, 80)]
 
 def test_the_strategy_can_find_a_real_signal():
     """The discriminating test. If the crossover rule could never detect a
-    genuine pattern, every 'this is noise' verdict below would be vacuous."""
+    genuine pattern, every 'this is noise' verdict below would be vacuous.
+    """
     real = max(moving_average_crossover(trending(), f, s)
                for f in (5, 10, 20) for s in (30, 50, 80))
     shuffled_data = trending().copy()
@@ -68,7 +70,8 @@ def test_the_strategy_can_find_a_real_signal():
 def test_moving_averages_are_aligned():
     """Regression: fast and slow MAs have different lengths and both end at the
     final bar, so the fast one must be trimmed from the left. Unaligned, every
-    trial in a 7,866-point grid raised and the search reported -inf."""
+    trial in a 7,866-point grid raised and the search reported -inf.
+    """
     for fast, slow in ((2, 3), (5, 50), (10, 149)):
         value = moving_average_crossover(noise(500), fast, slow)
         assert np.isfinite(value)
@@ -77,7 +80,8 @@ def test_moving_averages_are_aligned():
 def test_the_signal_does_not_peek_at_the_bar_it_trades():
     """A rule that trades the bar it formed its signal on shows spectacular,
     entirely fake performance. Feed it returns whose sign is knowable only
-    contemporaneously: a look-ahead rule would score enormously."""
+    contemporaneously: a look-ahead rule would score enormously.
+    """
     rng = np.random.default_rng(3)
     returns = rng.standard_normal(800) * 0.01
     value = moving_average_crossover(returns, 5, 20)
@@ -95,15 +99,17 @@ def test_every_trial_in_the_sweep_is_counted(counter):
 
 def test_the_whole_sweep_is_registered_before_any_result_exists(counter):
     """A search cannot be truncated at the moment it starts looking good and
-    then reported as though it had been that size all along."""
-    ids = counter.start_trials("ds", SMALL_GRID, search_id="s1")
+    then reported as though it had been that size all along.
+    """
+    counter.start_trials("ds", SMALL_GRID, search_id="s1")
     assert counter.trial_count("ds") == len(SMALL_GRID)
     assert counter.deflation_inputs("ds")["trials_with_outcome"] == 0
 
 
 def test_criterion_4_a_large_search_on_noise_deflates_to_near_zero(counter):
     """'the best strategy's deflated Sharpe is near zero ... and the researcher
-    correctly concludes it is noise.'"""
+    correctly concludes it is noise.'
+    """
     grid = crossover_grid(max_fast=25, max_slow=60)
     assert len(grid) > 1000
     result = run_search(noise(2000), grid, counter=counter,
@@ -115,7 +121,8 @@ def test_criterion_4_a_large_search_on_noise_deflates_to_near_zero(counter):
 def test_searching_harder_finds_a_better_looking_result_on_the_same_noise(counter):
     """The mechanism the whole module exists to expose: more trials produce a
     higher raw Sharpe from identical data, because the maximum of more draws is
-    larger. Nothing was learned; the number went up."""
+    larger. Nothing was learned; the number went up.
+    """
     data = noise(1500)
     small = run_search(data, SMALL_GRID, counter=counter,
                        dataset_id="small", search_id="a")
@@ -130,7 +137,8 @@ def test_searching_harder_finds_a_better_looking_result_on_the_same_noise(counte
 def test_criterion_5_reshuffled_returns_produce_a_similar_raw_sharpe(counter):
     """The PRD's most valuable acceptance test. Shuffling destroys every
     temporal relationship while preserving the marginal distribution, so
-    anything the search finds is manufactured."""
+    anything the search finds is manufactured.
+    """
     grid = crossover_grid(max_fast=20, max_slow=50)
     data = noise(1500)
     real = run_search(data, grid, counter=counter, dataset_id="real", search_id="r")
@@ -217,7 +225,8 @@ def test_on_noise_the_null_matches_the_real_search_on_average(tmp_path):
 
 def test_a_search_where_everything_fails_refuses_to_report_a_best(counter):
     """Reporting -inf as 'the best' would be a fabricated result from a search
-    that evaluated nothing — the very failure this module exposes."""
+    that evaluated nothing — the very failure this module exposes.
+    """
     with pytest.raises(RuntimeError, match="failed to evaluate"):
         run_search(noise(50), [{"fast": 10, "slow": 300}], counter=counter,
                    dataset_id="ds", search_id="s")
@@ -264,7 +273,8 @@ def test_long_only_on_a_drifting_asset_scores_well_on_shuffled_data():
 def test_excess_returns_remove_the_drift_the_shuffle_preserves():
     """The fix, and the default. Measuring against buy-and-hold makes a
     long-only equity rule falsifiable, because the passive alternative earns the
-    same drift."""
+    same drift.
+    """
     rng = np.random.default_rng(11)
     drifting = 0.0006 + rng.standard_normal(2000) * 0.01
     shuffled = drifting.copy()
@@ -315,7 +325,8 @@ def test_the_signal_is_traded_the_day_after_it_is_formed():
 
 def test_the_timing_rule_reads_no_further_forward_than_that():
     """Checked with the factor library's own causality harness rather than by
-    argument: perturb the future, require the past not to move."""
+    argument: perturb the future, require the past not to move.
+    """
     from src.research_integrity.factors import assert_causal
     from src.research_integrity.search import moving_average_timing
 
@@ -334,7 +345,8 @@ def test_the_timing_rule_reads_no_further_forward_than_that():
 def test_market_returns_cover_the_same_sample_as_the_strategy():
     """Returned together so a caller cannot compare the rule against a
     buy-and-hold computed over a longer window — which flatters whichever of
-    the two saw the better period."""
+    the two saw the better period.
+    """
     from src.research_integrity.search import moving_average_timing
 
     prices = np.asarray(100 * 1.001 ** np.arange(100))

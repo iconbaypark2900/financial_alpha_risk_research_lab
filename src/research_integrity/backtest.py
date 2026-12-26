@@ -69,12 +69,12 @@ Added here, because the engine has no opinion about them:
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
-
 from nautilus_trader.backtest.engine import BacktestEngine, BacktestEngineConfig
 from nautilus_trader.backtest.models import FeeModel, FillModel, LatencyModel
 from nautilus_trader.config import LoggingConfig, StrategyConfig
@@ -88,7 +88,6 @@ from nautilus_trader.trading.strategy import Strategy
 
 from .execution_costs import Instrument as CostSpec
 from .execution_costs import execution_cost
-from .factors import momentum
 
 NANOS_PER_DAY = 86_400_000_000_000
 DEFAULT_START_NS = 1_600_000_000_000_000_000     # 2020-09-13, an arbitrary epoch

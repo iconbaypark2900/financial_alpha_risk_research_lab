@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.research_integrity.execution_costs import (  # noqa: E402
     ALPHA,
     BETA,
-    BorrowUnavailable,
     ETA,
     GAMMA,
+    BorrowUnavailable,
     Instrument,
     borrow_cost,
     capacity,
@@ -55,7 +55,8 @@ def illiquid() -> Instrument:
 
 def test_the_fitted_coefficients_match_the_paper():
     """Almgren et al. (2005) §4.3: gamma = 0.314, eta = 0.142, alpha = 1,
-    beta = 0.600."""
+    beta = 0.600.
+    """
     assert GAMMA == 0.314
     assert ETA == 0.142
     assert ALPHA == 1.0
@@ -77,7 +78,7 @@ def test_temporary_impact_follows_the_papers_three_fifths_power(liquid):
 
 
 def test_permanent_impact_is_linear_in_participation(liquid):
-    """alpha = 1 — "the only value for which the model is free from arbitrage"."""
+    """Alpha = 1 — "the only value for which the model is free from arbitrage"."""
     assert (permanent_impact(200_000, liquid) / permanent_impact(100_000, liquid)
             == pytest.approx(2.0))
 
@@ -91,7 +92,8 @@ def test_impact_scales_with_volatility(liquid):
 
 def test_impact_has_the_sign_of_the_trade(liquid):
     """Buying pushes the price up, selling down. A model returning a positive
-    cost for both would understate short-side impact."""
+    cost for both would understate short-side impact.
+    """
     assert temporary_impact(100_000, liquid) > 0
     assert temporary_impact(-100_000, liquid) < 0
 
@@ -100,7 +102,8 @@ def test_impact_has_the_sign_of_the_trade(liquid):
 
 def test_the_same_share_count_costs_far_more_in_an_illiquid_name(liquid, illiquid):
     """The error the whole literature exists to correct: 100,000 shares is 1%
-    of a day in the megacap and 100% of a day in the microcap."""
+    of a day in the megacap and 100% of a day in the microcap.
+    """
     big = execution_cost(100_000, liquid)["total_bps"]
     small = execution_cost(100_000, illiquid)["total_bps"]
     assert small > big * 5
@@ -108,7 +111,8 @@ def test_the_same_share_count_costs_far_more_in_an_illiquid_name(liquid, illiqui
 
 def test_trading_more_slowly_reduces_temporary_impact(liquid):
     """Temporary impact depends on the RATE. Spreading an order over five days
-    cuts the rate fivefold, and the cost by 5**0.6."""
+    cuts the rate fivefold, and the cost by 5**0.6.
+    """
     fast = temporary_impact(1_000_000, liquid, days=1.0)
     slow = temporary_impact(1_000_000, liquid, days=5.0)
     assert slow == pytest.approx(fast / 5 ** 0.6, rel=1e-9)
@@ -121,7 +125,8 @@ def test_participation_rate_is_shares_over_volume_time(liquid):
 
 def test_costs_are_decomposed_not_lumped(liquid):
     """FR-17 names commission, spread and impact separately; a single number
-    cannot be checked against a broker invoice."""
+    cannot be checked against a broker invoice.
+    """
     cost = execution_cost(500_000, liquid)
     assert cost["commission"] > 0 and cost["spread"] > 0 and cost["impact"] > 0
     assert cost["total"] == pytest.approx(
@@ -137,7 +142,8 @@ def test_zero_shares_costs_nothing(liquid):
 def test_an_unborrowable_short_is_prevented_not_priced(liquid):
     """'unavailable borrow MUST prevent the position, not silently allow it.'
     Charging more for shares that do not exist to lend produces a backtest of a
-    strategy nobody could have run."""
+    strategy nobody could have run.
+    """
     with pytest.raises(BorrowUnavailable, match="cannot be taken"):
         check_borrow(-10_000_000, liquid)     # only 5m available
 
@@ -167,7 +173,8 @@ def test_capacity_is_finite_for_a_real_strategy(liquid):
 
 def test_capacity_is_smaller_in_an_illiquid_name(liquid, illiquid):
     """The point of the number: the same edge supports far less money in a
-    microcap."""
+    microcap.
+    """
     big = capacity(liquid, gross_sharpe=2.0, turnover_per_year=12).aum_ceiling
     small = capacity(illiquid, gross_sharpe=2.0, turnover_per_year=12).aum_ceiling
     assert small < big

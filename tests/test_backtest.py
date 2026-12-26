@@ -71,7 +71,8 @@ def test_a_backtest_runs_and_reports(prices, liquid):
 
 def test_the_same_inputs_produce_the_same_result(prices, liquid):
     """No fill model means no randomness, and a backtest that varies run to run
-    cannot be replayed by `ExperimentLog` (FR-23)."""
+    cannot be replayed by `ExperimentLog` (FR-23).
+    """
     a = run_backtest(prices, cost_spec=liquid)
     b = run_backtest(prices, cost_spec=liquid)
     assert a["sharpe"] == b["sharpe"]
@@ -319,7 +320,8 @@ def test_every_run_is_counted_before_it_can_succeed(tmp_path, prices, liquid):
 
 def test_a_run_that_crashes_is_still_counted(tmp_path):
     """The clause that shapes the whole design: FR-08 counts runs "whose
-    results were discarded". A backtest that blows up is the purest case."""
+    results were discarded". A backtest that blows up is the purest case.
+    """
     counter = TrialCounter(tmp_path / "trials.db")
     with pytest.raises(ValueError):
         run_backtest([100.0, -5.0, 102.0], counter=counter, dataset_id="sp500")
@@ -366,7 +368,8 @@ def test_the_sharpe_is_in_units_core_will_accept(prices, liquid):
 def test_sharpe_of_a_noiseless_curve_is_finite():
     """Constant compound growth has near-zero return variance, so the ratio is
     enormous and meaningless. It must at least stay finite rather than becoming
-    inf or nan and poisoning everything downstream."""
+    inf or nan and poisoning everything downstream.
+    """
     equity = [100.0 * 1.001 ** i for i in range(300)]
     sharpe = per_period_sharpe(equity)
     assert np.isfinite(sharpe)
@@ -422,7 +425,8 @@ def test_the_strategys_signal_matches_the_factor_library(prices):
 def test_the_fee_is_charged_at_the_price_the_order_filled_at(liquid):
     """It was priced off the static spec.price, so on a series drifting from 100
     to 250 a fill at 250 was billed on a notional of 100 x 100 — about 60% of
-    the true cost, and the understatement grows with every trending backtest."""
+    the true cost, and the understatement grows with every trending backtest.
+    """
     model = AlmgrenFeeModel(liquid)
     cheap = model.get_commission(order=None, fill_qty=10_000, fill_px=50.0,
                                  instrument=None)

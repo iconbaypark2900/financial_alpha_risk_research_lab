@@ -19,7 +19,6 @@ pytest.importorskip("duckdb", reason="a universe lands in the point-in-time stor
 from src.research_integrity.mirror import Mirror
 from src.research_integrity.point_in_time import PointInTimeStore
 from src.research_integrity.universe import (
-    BuildReport,
     UniverseError,
     build,
     candidates,
@@ -28,7 +27,7 @@ from src.research_integrity.universe import (
 
 
 def _company(cik: int, rows: list[tuple[str, str, float]]) -> str:
-    """rows are (end, filed, value) for StockholdersEquity."""
+    """Rows are (end, filed, value) for StockholdersEquity."""
     return json.dumps({"cik": cik, "entityName": f"CO{cik}", "facts": {"us-gaap": {
         "StockholdersEquity": {"units": {"USD": [
             {"end": e, "filed": f, "val": v, "form": "10-K", "accn": f"{cik}{f}"}
@@ -65,7 +64,8 @@ def store(tmp_path: Path) -> PointInTimeStore:
 
 def test_candidates_come_in_cik_order_and_nothing_else(mirror):
     """CIK is assigned at registration and has no relationship to outcome, which
-    is what makes it arbitrary in the way that matters."""
+    is what makes it arbitrary in the way that matters.
+    """
     ciks = [c for c, _ in candidates(mirror)]
     assert ciks == sorted(ciks)
     assert ciks == [100, 200, 300, 400]
@@ -73,7 +73,8 @@ def test_candidates_come_in_cik_order_and_nothing_else(mirror):
 
 def test_selection_does_not_read_the_data_first(mirror, store):
     """A company with no usable data is skipped AFTER selection and counted, so
-    the skip rate is visible rather than silently shaping the universe."""
+    the skip rate is visible rather than silently shaping the universe.
+    """
     report = build(mirror, store, "u", limit=10)
     assert report.considered == 4
     assert report.loaded == 3
@@ -83,7 +84,8 @@ def test_selection_does_not_read_the_data_first(mirror, store):
 
 def test_the_report_names_what_was_left_out(mirror, store):
     """A build that quietly dropped a third of its candidates produced a
-    different universe from the one requested."""
+    different universe from the one requested.
+    """
     report = build(mirror, store, "u", limit=10)
     d = report.as_dict()
     assert set(d) >= {"considered", "loaded", "skipped_no_data", "skip_rate",
@@ -93,7 +95,8 @@ def test_the_report_names_what_was_left_out(mirror, store):
 
 def test_the_universe_is_identified_by_the_mirror_that_built_it(mirror, store):
     """FR-06: a run must name the exact data version. The universe inherits the
-    archive's digest."""
+    archive's digest.
+    """
     report = build(mirror, store, "u", limit=10)
     assert report.mirror_version == mirror.version_id()
 
@@ -121,7 +124,8 @@ def test_a_universe_with_no_usable_company_is_refused(tmp_path, store):
 def test_the_whole_universe_loads_as_one_version(mirror, store):
     """`load` scans the dataset to detect restatements, so calling it per
     company makes the build quadratic — 600 companies did not finish. The fix
-    belongs to the pattern, not to one function."""
+    belongs to the pattern, not to one function.
+    """
     report = build(mirror, store, "u", limit=10)
     assert len(report.versions) == 1
     assert len(store.versions("u")) == 1
@@ -129,7 +133,8 @@ def test_the_whole_universe_loads_as_one_version(mirror, store):
 
 def test_batching_still_detects_a_restatement(mirror, store):
     """A bigger batch must detect strictly more, not less: within-batch
-    detection was already in place."""
+    detection was already in place.
+    """
     build(mirror, store, "u", limit=10)
     assert store.restatements("u"), "CIK 200 restated 2000 -> 2400"
 
@@ -149,7 +154,8 @@ def test_rank_churn_compares_as_reported_against_hindsight(mirror, store):
 def test_a_revision_too_small_to_reorder_leaves_the_ranking_alone(mirror, store):
     """The finding this measurement exists to produce. 2000 -> 2400 does not
     overtake 3000, so the ranking is unchanged even though a third of the
-    universe was restated."""
+    universe was restated.
+    """
     report = build(mirror, store, "u", limit=10)
     churn = rank_churn(store, "u", report.entities,
                        knowledge_date="2017-01-01", buckets=3)

@@ -54,10 +54,11 @@ import sqlite3
 import subprocess
 import sys
 import uuid
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Iterator, Sequence
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -118,7 +119,7 @@ class NotReproducible(AssertionError):
 
 
 def _utcnow() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def canonical_hash(obj: Any) -> str:
@@ -154,9 +155,9 @@ def git_state(repo: str | Path = ".") -> dict[str, Any]:
     # genuinely unknown code; an untracked .db is an artifact.
     tracked = run("status", "--porcelain", "--untracked-files=no") or ""
     untracked = run("ls-files", "--others", "--exclude-standard") or ""
-    SOURCE_SUFFIXES = (".py", ".pyx", ".sql", ".toml", ".cfg", ".yaml", ".yml")
+    source_suffixes = (".py", ".pyx", ".sql", ".toml", ".cfg", ".yaml", ".yml")
     untracked_source = [f for f in untracked.splitlines()
-                        if f.strip().endswith(SOURCE_SUFFIXES)]
+                        if f.strip().endswith(source_suffixes)]
     dirty = bool(tracked.strip()) or bool(untracked_source)
     return {
         "code_sha": sha or "UNKNOWN",
@@ -190,10 +191,10 @@ def environment() -> dict[str, Any]:
 class ExperimentLog:
     """The permanent, queryable record of every run (FR-22, FR-25).
 
-        log = ExperimentLog("runs.db")
-        with log.run("momentum", params={"lookback": 20}, seeds={"numpy": 42},
-                     dataset_versions=["fundamentals@v3"]) as run:
-            run.record(backtest(...))
+    log = ExperimentLog("runs.db")
+    with log.run("momentum", params={"lookback": 20}, seeds={"numpy": 42},
+                 dataset_versions=["fundamentals@v3"]) as run:
+        run.record(backtest(...))
     """
 
     def __init__(self, db_path: str | Path = "experiment_log.db",
@@ -279,7 +280,7 @@ class ExperimentLog:
         return digest
 
     @contextmanager
-    def run(self, strategy: str, **kwargs) -> Iterator["_RunHandle"]:
+    def run(self, strategy: str, **kwargs) -> Iterator[_RunHandle]:
         """Context manager. A run that raises is recorded as failed, not lost.
 
         An unrecorded failure is how a search quietly becomes smaller than it
@@ -333,7 +334,8 @@ class ExperimentLog:
     def restore_seeds(seeds: dict[str, int]) -> None:
         """Re-apply every recorded seed. Unknown generators are refused rather
         than skipped, because a silently unseeded generator is precisely what
-        makes a run irreproducible."""
+        makes a run irreproducible.
+        """
         for name, value in seeds.items():
             if name == "python":
                 random.seed(value)

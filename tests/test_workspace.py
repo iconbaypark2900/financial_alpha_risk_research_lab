@@ -36,7 +36,7 @@ def lab(tmp_path: Path) -> Workspace:
 def test_opening_creates_the_directory_and_a_manifest(tmp_path):
     home = tmp_path / "new"
     assert not home.exists()
-    lab = Workspace.open(home)
+    Workspace.open(home)
     assert home.is_dir()
     manifest = json.loads((home / "workspace.json").read_text(encoding="utf-8"))
     assert manifest["created_at"]
@@ -45,7 +45,8 @@ def test_opening_creates_the_directory_and_a_manifest(tmp_path):
 
 def test_reopening_keeps_the_original_creation_date(tmp_path):
     """Age is evidence. If reopening reset it, a workspace could never be shown
-    to be old, which is the whole point of recording it."""
+    to be old, which is the whole point of recording it.
+    """
     first = Workspace.open(tmp_path / "lab")
     created = json.loads((first.home / "workspace.json").read_text())["created_at"]
     again = Workspace.open(tmp_path / "lab")
@@ -54,7 +55,8 @@ def test_reopening_keeps_the_original_creation_date(tmp_path):
 
 def test_the_default_home_is_outside_any_checkout(monkeypatch):
     """A workspace tied to a clone loses the accumulated trial count the first
-    time someone clones fresh — the one number that must not reset."""
+    time someone clones fresh — the one number that must not reset.
+    """
     monkeypatch.delenv(ENV_HOME, raising=False)
     assert default_home() == DEFAULT_HOME
     assert ROOT not in default_home().parents
@@ -71,18 +73,19 @@ def test_every_store_lives_under_the_home(lab):
 
 def test_the_trial_count_survives_a_new_process(tmp_path):
     """Not a new object in the same process — a genuinely separate interpreter,
-    which is how researchers actually run things."""
+    which is how researchers actually run things.
+    """
     home = tmp_path / "lab"
     script = (
-        "import sys; sys.path.insert(0, %r)\n"
+        f"import sys; sys.path.insert(0, {str(ROOT)!r})\n"
         "from src.research_integrity.workspace import Workspace\n"
-        "w = Workspace.open(%r)\n"
+        f"w = Workspace.open({str(home)!r})\n"
         "c = w.counter()\n"
         "for i in range(5):\n"
         "    t = c.start_trial('ds')\n"
         "    c.record_outcome(t, sharpe=0.01 * i)\n"
         "print(c.trial_count('ds'))\n"
-    ) % (str(ROOT), str(home))
+    )
 
     counts = []
     for _ in range(3):
@@ -112,7 +115,7 @@ def test_holdout_exhaustion_survives_a_new_workspace_object(lab):
 
 
 def test_run_records_accumulate(lab, tmp_path):
-    log = lab.log(repo=tmp_path)         # a non-repo, so FR-24 is not the subject
+    lab.log(repo=tmp_path)         # a non-repo, so FR-24 is not the subject
     assert lab.provenance()["runs_recorded"] == 0
 
 
@@ -121,7 +124,8 @@ def test_run_records_accumulate(lab, tmp_path):
 def test_provenance_reports_age_beside_the_count(lab):
     """A trial count is only evidence of search intensity if it accumulated.
     Reported alone it cannot tell 40 backtests from a directory deleted this
-    morning, and those imply opposite things about a deflated Sharpe."""
+    morning, and those imply opposite things about a deflated Sharpe.
+    """
     counter = lab.counter()
     for i in range(7):
         counter.record_outcome(counter.start_trial("ds"), sharpe=0.01 * i)
@@ -144,7 +148,8 @@ def test_describe_puts_the_age_in_the_sentence(lab):
 
 def test_a_wiped_workspace_reads_as_young_rather_than_as_experienced(tmp_path):
     """The honest ceiling. Triggers defend rows against SQL; nothing defends a
-    directory against `rm`. What can be done is make the reset visible."""
+    directory against `rm`. What can be done is make the reset visible.
+    """
     import shutil
 
     home = tmp_path / "lab"
@@ -220,7 +225,8 @@ def test_no_demonstration_defaults_to_a_persistent_workspace():
 
 def test_only_the_installer_targets_the_default_home():
     """install_workspace.py is the one script whose job IS the real workspace,
-    and it runs no search, so it cannot pollute a trial count."""
+    and it runs no search, so it cannot pollute a trial count.
+    """
     installer = (ROOT / "scripts" / "install_workspace.py").read_text(encoding="utf-8")
     assert "Workspace.open(args.home)" in installer
     for forbidden in ("run_search", "search_series", "run_backtest"):
@@ -233,7 +239,8 @@ def test_the_research_scripts_do_use_the_workspace():
     """The other direction. believed_strategy.py printed "the registration is
     spent" while building its holdout in a TemporaryDirectory, so the next run
     got a fresh, unspent one — the demonstration of exhaustion was the thing
-    defeating exhaustion."""
+    defeating exhaustion.
+    """
     for name in ("real_data_pipeline.py", "believed_strategy.py",
                  "install_workspace.py"):
         source = (ROOT / "scripts" / name).read_text(encoding="utf-8")

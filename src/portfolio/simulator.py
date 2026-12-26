@@ -60,13 +60,11 @@ estimator that degrades honestly, not one that hides.
 """
 from __future__ import annotations
 
-import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Mapping, Sequence
 
 import numpy as np
 
-from .drawdown import throttle
 from .kelly import HALF_KELLY, portfolio_kelly
 
 TRADING_DAYS = 252

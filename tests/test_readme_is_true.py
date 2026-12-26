@@ -81,7 +81,8 @@ def test_the_deflation_table_matches_the_code(readme, sweep):
 def test_the_deflation_tables_stated_inputs_match_the_code(readme, sweep):
     """The inputs are quoted too. A reproducible table whose stated variance is
     not the one used is worse than no table: it invites a reader to check it and
-    rewards them with a number that does not reconcile."""
+    rewards them with a number that does not reconcile.
+    """
     real, _, inputs = sweep
     assert f"{real['best_raw_sharpe']:.4f}" in readme
     assert f"{inputs['var_trials']:.3e}" in readme
@@ -184,7 +185,8 @@ def test_the_v1_recovery_time_table_matches_both_formulas(readme):
     """The V1 section quotes the correct recovery times AND the wrong ones the
     migrated source produced. Both sides are recomputed here: a table that
     contrasts a fix with the bug it replaced is only worth reading if both
-    columns are still accurate."""
+    columns are still accurate.
+    """
     import math
 
     from src.portfolio.drawdown import recovery_time
@@ -240,7 +242,8 @@ def test_the_readme_does_not_claim_nautilus_supplies_what_nothing_imports():
     The wiring has since landed (backtest.py), so the test now runs in the
     other direction: the prose must no longer say "unmet", and must still admit
     the half of FR-19 that is not demonstrated. A correction that overshoots
-    into a fresh overclaim is the same defect wearing the opposite sign."""
+    into a fresh overclaim is the same defect wearing the opposite sign.
+    """
     import re
 
     source = (Path(__file__).resolve().parent.parent / "src" / "research_integrity")
